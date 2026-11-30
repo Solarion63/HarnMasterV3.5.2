@@ -9,6 +9,11 @@ const manifest = JSON.parse(fs.readFileSync(path.join(root, "system.json"), "utf
 assert.equal(manifest.url, repo);
 assert.equal(manifest.bugs, repo + "/issues");
 assert.equal(manifest.id, "hm3");
+assert.equal(manifest.authors?.[0]?.name, "Solarion63");
+assert.equal(manifest.authors[0].url, repo);
+for (const name of ["Toasty", "Valcorin"]) {
+  assert.ok(manifest.authors.some(author => author.name === name), "Missing original author: " + name);
+}
 assert.match(manifest.version, /^\d+\.\d+\.\d+(?:-rc\.\d+)?$/);
 assert.equal(manifest.manifest, repo + (manifest.version.includes("-rc.") ?
   "/releases/download/hm3-prerelease-channel/system.json" : "/releases/latest/download/system.json"));

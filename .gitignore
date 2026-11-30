@@ -45,3 +45,13 @@ nogit/
 
 # Foundry Project Creator config file
 foundryconfig.json
+
+# Required Foundry LevelDB pack files override global ignore patterns.
+!packs/**/CURRENT
+!packs/**/MANIFEST-*
+!packs/**/*.ldb
+!packs/**/*.log
+# Transient LevelDB diagnostics and lock files (not numbered write-ahead logs).
+packs/**/LOCK
+packs/**/LOG
+packs/**/LOG.old

@@ -2,9 +2,17 @@
 
 All notable changes to the HarnMaster 3 Foundry VTT system will be documented in this file.
 
+## 2.0.1 — Maintainer attribution and maintenance
+
+- List Solarion63 first in the Foundry system author metadata, with a link to this repository; retain Toasty and Valcorin as original developers.
+- Clarify V14 development and maintenance credits in the README and guard the manifest attribution with an automated test.
+- Retire the unused temporary build security exception; all high/critical npm findings now block CI.
+- Explicitly allow required LevelDB files in repository ignore rules and document staging verification.
+- Preserve gameplay code, actor data, compiled packs and UI behavior. The stable update endpoint remains unchanged.
+
 ## 2.0.0 — Stable Foundry V14 release
 
-Promotes the RC1–RC3 Foundry V14 functionality and the subsequently accepted creature template changes to a stable baseline. No gameplay or UI changes are introduced by release preparation. The maintainer reports successful live campaign use. Final package verification is required before publication. Foundry 14.365 remains the documented verified version.
+Promotes the RC1–RC3 Foundry V14 functionality and the subsequently accepted creature template changes to a stable baseline. No gameplay or UI changes are introduced by release preparation. The maintainer reports successful live campaign use. Published as the stable release after automated verification and all 13 runtime acceptance tests passed. Foundry 14.365 remains the documented verified version.
 
 ### Creature Hit-Location Templates (PR #39)
 

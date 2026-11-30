@@ -9,6 +9,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "gulpfile.mjs"
+      - "scripts/*audit-build-dependencies.mjs"
       - "scss/**"
       - "css/**"
       - ".github/workflows/build.yml"
@@ -17,6 +18,7 @@ on:
       - "package.json"
       - "package-lock.json"
       - "gulpfile.mjs"
+      - "scripts/*audit-build-dependencies.mjs"
       - "scss/**"
       - "css/**"
       - ".github/workflows/build.yml"
@@ -48,8 +50,8 @@ jobs:
         shell: bash
         run: git diff --exit-code -- css
 
-      - name: Test bounded security advisory exception
+      - name: Test strict security audit policy
         run: node scripts/test-audit-build-dependencies.mjs
 
-      - name: Audit dependencies (only GHSA-vfj7-8cjw-p6xm excepted through 2026-11-30)
+      - name: Audit dependencies (no high/critical exceptions)
         run: node scripts/audit-build-dependencies.mjs
