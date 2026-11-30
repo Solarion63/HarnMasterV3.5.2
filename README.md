@@ -1,21 +1,23 @@
 # HarnMaster 3 for Foundry VTT
 
-[![Latest prerelease](https://img.shields.io/github/v/release/Solarion63/HarnMasterV3.5.2?include_prereleases&label=RC%20release)](https://github.com/Solarion63/HarnMasterV3.5.2/releases)
+[![Latest stable release](https://img.shields.io/github/v/release/Solarion63/HarnMasterV3.5.2?label=stable%20release)](https://github.com/Solarion63/HarnMasterV3.5.2/releases)
 [![Issues](https://img.shields.io/github/issues/Solarion63/HarnMasterV3.5.2)](https://github.com/Solarion63/HarnMasterV3.5.2/issues)
 
 An **unofficial HârnMaster 3 game system** for [Foundry Virtual Tabletop](https://foundryvtt.com/). This repository maintains a Foundry **V14** version of the [original HarnMaster 3 Foundry system](https://github.com/toastygm/HarnMaster-3-FoundryVTT).
 
-**Current manifest:** `2.0.0-rc.3`. The checked-in `system.json` specifies **Foundry V14 minimum**, verified against **14.365**. This is a **release candidate**, not a declaration that every HârnMaster rule is automated or every optional third-party module has been tested.
+**Current manifest:** `2.0.0`. The checked-in `system.json` specifies **Foundry V14 minimum**, verified against **14.365**. This is the stable V14 baseline, not a declaration that every HârnMaster rule is automated or every optional third-party module has been tested.
 
 ## Install and update
 
-Use Foundry's **Install System** dialog and the prerelease manifest URL:
+Use Foundry's **Install System** dialog and the stable manifest URL:
 
 ```text
-https://github.com/Solarion63/HarnMasterV3.5.2/releases/download/hm3-prerelease-channel/system.json
+https://github.com/Solarion63/HarnMasterV3.5.2/releases/latest/download/system.json
 ```
 
-The current [versioned release candidates](https://github.com/Solarion63/HarnMasterV3.5.2/releases) contain downloadable system packages. Install or update a V14 world only after making a backup of your Foundry world data; migrations can change stored documents. Earlier Foundry V13 development is preserved on `archive/foundry-v13-master-before-v14-promotion`.
+The [versioned releases](https://github.com/Solarion63/HarnMasterV3.5.2/releases) contain downloadable system packages. Install or update a V14 world only after making a backup of your Foundry world data; migrations can change stored documents. Earlier Foundry V13 development is preserved on `archive/foundry-v13-master-before-v14-promotion`.
+
+The separate [prerelease channel](https://github.com/Solarion63/HarnMasterV3.5.2/releases/download/hm3-prerelease-channel/system.json) remains available for testing. Existing RC installations should explicitly switch to the stable manifest; back up the world first.
 
 Report issues to [this repository's issue tracker](https://github.com/Solarion63/HarnMasterV3.5.2/issues), including your Foundry version, system version, steps to reproduce, and relevant console messages.
 
