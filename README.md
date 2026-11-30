@@ -3,9 +3,9 @@
 [![Latest stable release](https://img.shields.io/github/v/release/Solarion63/HarnMasterV3.5.2?label=stable%20release)](https://github.com/Solarion63/HarnMasterV3.5.2/releases)
 [![Issues](https://img.shields.io/github/issues/Solarion63/HarnMasterV3.5.2)](https://github.com/Solarion63/HarnMasterV3.5.2/issues)
 
-An **unofficial HârnMaster 3 game system** for [Foundry Virtual Tabletop](https://foundryvtt.com/). This repository is the authoritative source for this Foundry **V14** edition, originally developed by Toasty and contributors.
+An **unofficial HârnMaster 3 game system** for [Foundry Virtual Tabletop](https://foundryvtt.com/). This repository is the authoritative source for this Foundry **V14** edition, developed and maintained for V14 by **Solarion63**, building on the original work of Toasty, Valcorin and contributors.
 
-**Current manifest:** `2.0.0`. The checked-in `system.json` specifies **Foundry V14 minimum**, verified against **14.365**. This is the stable V14 baseline, not a declaration that every HârnMaster rule is automated or every optional third-party module has been tested.
+**Current manifest:** `2.0.1`. The checked-in `system.json` specifies **Foundry V14 minimum**, verified against **14.365**. This is the stable V14 baseline, not a declaration that every HârnMaster rule is automated or every optional third-party module has been tested.
 
 ## Install and update
 
@@ -141,7 +141,7 @@ The [local historical screenshot walkthrough](docs/WALKTHROUGH.md) uses reposito
 
 ## Credits, intellectual property and licenses
 
-The system manifest names **Toasty** and **Valcorin** as authors. The current repository's Foundry V14 migration and maintenance work is maintained under the GitHub account Solarion63. The commit history also contains author names such as Tom Rodriguez and other contributions; a GitHub username is not automatically proof that two credited identities are the same person. Original project credit is retained without directing users to another system repository.
+**Solarion63** leads development and maintenance of this Foundry V14 edition, including the V14 migration, rules automation enhancements, creature anatomy templates, release engineering, and repository maintenance. The manifest lists Solarion63 first, followed by original developers **Toasty** and **Valcorin**. Other contributions remain credited in the Git history and preserved notices; no original authorship is reassigned.
 
 This is an unofficial **HârnFanon** work derived from material created by **N. Robin Crossby**. It is not affiliated with or endorsed by the creators or publishers of Hârn or HârnMaster. Hârn, HârnMaster and HârnWorld are associated with N. Robin Crossby and Columbia Games; obtain the official games and rules from [Columbia Games](https://columbiagames.com/harn/).
 
