@@ -2,7 +2,7 @@
 
 This page repairs the original walkthrough's broken screenshots using **existing files in this repository**. The images illustrate the historical HarnMaster interface; they have **not** been updated to represent Foundry V14. Some screens, buttons and dialogs have changed since these images were captured.
 
-For current V14 functionality, see the [README](../README.md), [changelog](../CHANGELOG.md) and [development backlog](../DEVELOPMENT-BACKLOG.md). For the original explanations, see the [upstream walkthrough](https://github.com/toastygm/HarnMaster-3-FoundryVTT/wiki/FoundryVTT-HarnMaster-Walkthrough), whose image links are not controlled by this repository.
+For current V14 functionality, see the [README](../README.md), [changelog](../CHANGELOG.md) and [development backlog](../DEVELOPMENT-BACKLOG.md).
 
 ## Facade and header
 
@@ -84,4 +84,4 @@ System configuration (historical screenshot).
 
 ## Attribution
 
-The 13 screenshot files were already stored under `images/help/`; none have been recreated or edited for this repair. Original walkthrough credit belongs to the [upstream HarnMaster Foundry project](https://github.com/toastygm/HarnMaster-3-FoundryVTT). See [third-party notices](../THIRD_PARTY_NOTICES.md).
+The 13 screenshot files were already stored under `images/help/`; none have been recreated or edited for this repair. Original walkthrough credit belongs to the original HarnMaster Foundry project authors. See [third-party notices](../THIRD_PARTY_NOTICES.md).
