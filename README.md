@@ -3,7 +3,7 @@
 [![Latest stable release](https://img.shields.io/github/v/release/Solarion63/HarnMasterV3.5.2?label=stable%20release)](https://github.com/Solarion63/HarnMasterV3.5.2/releases)
 [![Issues](https://img.shields.io/github/issues/Solarion63/HarnMasterV3.5.2)](https://github.com/Solarion63/HarnMasterV3.5.2/issues)
 
-An **unofficial HârnMaster 3 game system** for [Foundry Virtual Tabletop](https://foundryvtt.com/). This repository maintains a Foundry **V14** version of the [original HarnMaster 3 Foundry system](https://github.com/toastygm/HarnMaster-3-FoundryVTT).
+An **unofficial HârnMaster 3 game system** for [Foundry Virtual Tabletop](https://foundryvtt.com/). This repository is the authoritative source for this Foundry **V14** edition, originally developed by Toasty and contributors.
 
 **Current manifest:** `2.0.0`. The checked-in `system.json` specifies **Foundry V14 minimum**, verified against **14.365**. This is the stable V14 baseline, not a declaration that every HârnMaster rule is automated or every optional third-party module has been tested.
 
@@ -137,11 +137,11 @@ The original project's README advertised **Dice So Nice** compatibility. This fo
 
 The old manual Bash packaging script has been retired from this README. The repository now uses modern Gulp/Dart Sass tooling for CSS, committed LevelDB compendiums, and GitHub Actions packaging. The RC publishing process verifies the accepted source SHA, package workflow run ID and artifact SHA-256 digest.
 
-The [local historical screenshot walkthrough](docs/WALKTHROUGH.md) restores the original pictures using files in this repository. The [original upstream walkthrough](https://toastygm.github.io/HarnMaster-3-FoundryVTT/) and [historical upstream wiki walkthrough](https://github.com/toastygm/HarnMaster-3-FoundryVTT/wiki/FoundryVTT-HarnMaster-Walkthrough) remain historical references and **are not maintained documentation for this V14 fork**. The old upstream Modules wiki index has not been independently verified for this fork; add-ons should be checked individually.
+The [local historical screenshot walkthrough](docs/WALKTHROUGH.md) uses repository-local images. Current documentation and support for this edition are maintained exclusively in this repository. Historical screenshots are not a current V14 interface reference.
 
 ## Credits, intellectual property and licenses
 
-The system manifest names **Toasty** and **Valcorin** as authors. The current repository's Foundry V14 migration and maintenance work is maintained under the GitHub account [Solarion63](https://github.com/Solarion63). The commit history also contains author names such as Tom Rodriguez and other contributions; a GitHub username is not automatically proof that two credited identities are the same person. [Original upstream project](https://github.com/toastygm/HarnMaster-3-FoundryVTT).
+The system manifest names **Toasty** and **Valcorin** as authors. The current repository's Foundry V14 migration and maintenance work is maintained under the GitHub account Solarion63. The commit history also contains author names such as Tom Rodriguez and other contributions; a GitHub username is not automatically proof that two credited identities are the same person. Original project credit is retained without directing users to another system repository.
 
 This is an unofficial **HârnFanon** work derived from material created by **N. Robin Crossby**. It is not affiliated with or endorsed by the creators or publishers of Hârn or HârnMaster. Hârn, HârnMaster and HârnWorld are associated with N. Robin Crossby and Columbia Games; obtain the official games and rules from [Columbia Games](https://columbiagames.com/harn/).
 
