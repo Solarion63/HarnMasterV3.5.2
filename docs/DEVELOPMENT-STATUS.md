@@ -1,7 +1,8 @@
 # Development Status
 
-- **Version / authoritative branch:** `2.0.0-rc.3` for Foundry V14 on `master`.
+- **Version / authoritative branch:** `2.0.0` stable release preparation for Foundry V14.
 - **Last completed major phase:** Foundry V14 promotion via PR #28 (V13 archived), CI maintenance PRs #31/#33, then documentation PR #35 (README, verification report, original artist credits).
+- **Release baseline:** PR #39 creature templates and PR #40 documentation merged; maintainer reports successful live campaign use. Release preparation changes distribution metadata and documentation only. Final package and smoke testing pending; UI modernization deferred until publication.
 - **Active phase:** Historical walkthrough screenshot links are being moved into locally maintained `docs/WALKTHROUGH.md`; original README reconciliation is merged. Storage cleanup is operational; its first manual dry-run completed successfully (run #3, Actions run `39269911567`): 12 examined, 12 protected, 0 eligible, 0 deleted. Actual deletion behavior remains untested until an eligible artifact exists.
 - **Validation:** PR #35 Validate System #1001 passed, with all README internal file links confirmed. PR #31 Validate System #993 passed; cleanup dry-run passed. PR #33 Validate System #996 and Rebuild Compendiums #349 passed, including exact-PR-head RC packaging. Existing RC3 live-game acceptance applies to unchanged runtime code.
 - **State authorities / documentation:** `system.json`, `module/`, `FOUNDRY-V14-MIGRATION.md`, `DEVELOPMENT-BACKLOG.md`, `BUILDING.md`, `docs/ACTIONS-ARTIFACT-RETENTION.md`, `docs/COMPENDIUM-BUILD-WORKFLOW.md`, `docs/README-VERIFICATION-REPORT.md`, `docs/WALKTHROUGH.md`, `THIRD_PARTY_NOTICES.md`. RC publisher requires tested source SHA, workflow run ID and artifact digest; protected-branch compendiums are validated, not auto-written.

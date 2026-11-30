@@ -2,7 +2,9 @@
 
 All notable changes to the HarnMaster 3 Foundry VTT system will be documented in this file.
 
-## Unreleased — Changes on `master` after 2.0.0-rc.3
+## 2.0.0 — Stable Foundry V14 release
+
+Promotes the RC1–RC3 Foundry V14 functionality and the subsequently accepted creature template changes to a stable baseline. No gameplay or UI changes are introduced by release preparation. The maintainer reports successful live campaign use. Final package verification is required before publication. Foundry 14.365 remains the documented verified version.
 
 ### Creature Hit-Location Templates (PR #39)
 
@@ -14,7 +16,7 @@ All notable changes to the HarnMaster 3 Foundry VTT system will be documented in
 - Preserved the existing character humanoid initialization and injury calculations, including relative probability weighting rather than a 100-point percentage requirement.
 - Fixed the Creature Combat header layout so **Template** and **+ Add** fit inline without requiring horizontal scrolling.
 - Added automated template tests and CI validation; PR #39's exact implementation head passed Creature Template Tests, Validate System, and Validate Build Toolchain. Foundry V14 GM runtime tests were accepted before merge.
-- Documentation: [Creature hit-location templates](docs/CREATURE-HIT-LOCATION-TEMPLATES.md). This entry documents changes merged to `master`, **not** a new published release candidate.
+- Documentation: [Creature hit-location templates](docs/CREATURE-HIT-LOCATION-TEMPLATES.md).
 
 ## 2.0.0-rc.3 — Release Candidate
 

@@ -1,6 +1,8 @@
 # Foundry VTT LevelDB compendium artifacts.
-# Keep JSON files under packs/*/_source diffable while preventing Git from
-# treating generated database records as text.
+# Preserve generated database records byte-for-byte.
+# Keep compendium source JSON files diffable.
+
 packs/**/*.ldb binary
 packs/**/*.log binary
 packs/**/MANIFEST-* binary
+packs/**/CURRENT -text

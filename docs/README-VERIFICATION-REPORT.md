@@ -25,8 +25,8 @@ This report checks the current HarnMaster 3 Foundry V14 README revision against 
 | `github.com/Solarion63/HarnMasterV3.5.2` and issues | Repo is authoritative; current manifest points to this repository; README badges retargeted |
 | Manifest `.../releases/download/hm3-prerelease-channel/system.json` | URL is specified by the live `system.json` and publication workflow; GitHub release tag exists. README uses exact manifest URL. An actual Foundry installation was not performed in this documentation pass |
 | Versioned release URL | GitHub release tags `v2.0.0-rc.1`, `rc.2` and `rc.3` exist; release page points to current repository |
-| `toastygm/HarnMaster-3-FoundryVTT` | Historic upstream project, retained as explicit upstream credit only |
-| `toastygm.github.io/HarnMaster-3-FoundryVTT/` | Public upstream walkthrough resolves; clearly labeled upstream/historical rather than documentation maintained for this fork |
+| Original project | Historical attribution only; current release preparation removes external project navigation |
+| Historical walkthrough | Repository-local screenshots replace external navigation |
 | Upstream GitHub wiki walkthrough | Public page resolves; labeled historical |
 | Upstream wiki `/Modules` | Could not reliably verify content/availability; excluded from current recommended-module endorsements |
 | `columbiagames.com/harn/` | Public product page resolves; switched link to HTTPS |
@@ -37,7 +37,7 @@ This report checks the current HarnMaster 3 Foundry V14 README revision against 
 ## Attribution and license review
 
 - `system.json` author entries: **Toasty**, **Valcorin**. Both retained unchanged.
-- GitHub commit history on this repository shows commits attributed to accounts/names including `Solarion63`, `toastygm`, `valcorin` and `Tom Rodriguez`. Those labels are reported as they appear in Git history, not merged into assumed real-world identities. README acknowledges present maintenance by the `Solarion63` account and links to original upstream project.
+- GitHub commit history on this repository shows commits attributed to accounts/names including `Solarion63`, `toastygm`, `valcorin` and `Tom Rodriguez`. Those labels are reported as they appear in Git history, not merged into assumed real-world identities. README acknowledges present maintenance by the `Solarion63` account and preserves original project attribution.
 - `LICENSE` contains GPL-3.0 text. `THIRD_PARTY_NOTICES.md` separately identifies Hârn/game terminology, icon sources, and font notices. The README separates source licensing from asset licensing.
 - Current repository includes `images/icons/svg` (420 SVG files), `images/icons/png` (10 PNG files), other imagery, and three font files. **No exhaustive individual SVG/PNG provenance audit was possible**, so the historic artist list is preserved without claiming every attribution is independently reverified.
 - All historical creator credits were transferred **verbatim** from the prior README to `THIRD_PARTY_NOTICES.md` (including duplicated 'Throw by Jakob Vogel', not silently deduplicated). Original font-specific notices remain in the notices document.
@@ -48,7 +48,7 @@ This report checks the current HarnMaster 3 Foundry V14 README revision against 
 
 1. Compatibility with optional third-party Foundry modules, including Dice So Nice, requires a targeted runtime check before declaring a verified version range.
 2. Each icon's exact creator, source page and license would require a separate file-by-file provenance audit; credits must not be removed meanwhile.
-3. External upstream wiki pages and web resources may change independently of this project.
+3. Current edition documentation is maintained locally; historical external walkthroughs are not supported resources.
 4. The RC3 manifest URL comes from published GitHub release configuration; this documentation-only review did not perform a fresh Foundry client installation.
 
 No Foundry runtime or world/Actor data was modified by this documentation audit.
