@@ -161,3 +161,8 @@ A number of icons were also produced by:
 * lorc
 * skol
 * willdabeast
+
+
+## Locally bundled interface fonts
+
+Martel Regular and ExtraBold and Roboto Variable are distributed under SIL Open Font License 1.1. Their original copyright and license texts are included verbatim in `fonts/Martel-OFL.txt` and `fonts/Roboto-OFL.txt`. These files are unmodified copies from the Google Fonts project; runtime CSS uses local assets only.
