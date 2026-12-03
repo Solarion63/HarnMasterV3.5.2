@@ -29,3 +29,16 @@ Each row records path, Git blob SHA, size, category, status, creator, license cl
 4. Add a future CI inventory guard for missing rows or changed hashes, and a release-stage clearance gate after the maintainer defines approved dispositions. A registry entry alone does not permit redistribution.
 
 Related: [licensing audit](LICENSING-AUDIT-2026-12-03.md), [third-party notices](../THIRD_PARTY_NOTICES.md). No runtime or asset changes.
+
+## SVG matching utility
+
+The development-only Node.js utility uses a clean local checkout of the Game-Icons repository pinned to commit `82d948812bfe3f269ef8f731dcdb07b08160edc4`. It requires Node.js 22 and Git, with no additional npm dependency. From the HM3 repository root:
+
+```powershell
+git clone https://github.com/game-icons/icons.git ../game-icons-reference
+git -C ../game-icons-reference checkout --detach 82d948812bfe3f269ef8f731dcdb07b08160edc4
+node --test scripts/test-audit-icon-provenance.mjs
+node scripts/audit-icon-provenance.mjs ../game-icons-reference ../hm3-icon-audit.json
+```
+
+The JSON report is written only to a new file; it never overwrites the provenance registry or modifies assets. It distinguishes byte-identical files, conservative path-geometry candidates (including canonical background removal), ambiguous matches, unmatched supported SVGs and unsupported constructs. It does not claim visual equivalence, normalize transforms or infer licenses. Review candidate source pages, creator attribution, modifications and applicable terms before changing a registry status. The optional third CLI argument selects a different local SVG directory. The default scans images/icons/svg; other graphics require separate review. The pinned reference stays outside the HM3 repository and is not distributed with the system. CI runs synthetic fixture tests without downloading external artwork.
