@@ -14,6 +14,7 @@ This backlog tracks outstanding work against the published Foundry V14 v2.0.1 ba
 
 - README project lineage and credits: addressed by this documentation reconciliation.
 - [Licensing and intellectual property audit (2026-12-03)](docs/LICENSING-AUDIT-2026-12-03.md): initial targeted review complete; rights clearance and remediation pending. Prioritize Esoterics descriptions, deity art, decorative font license discrepancies, asset registry, and release/historical package verification. Obtain publisher clarification before expanded promotion.
+- [Asset provenance registry](docs/ASSET-PROVENANCE.md): initial file-level inventory complete; source matching and rights clearance remain pending.
 - Document backups, migration/rollback and distribution-switch behavior; test the shared `hm3` system ID and update manifest routing without risking production worlds.
 - Prepare current screenshots, support/reporting guidance, and review official Foundry package listing requirements before applying.
 - Developer outreach and community announcements remain maintainer decisions.
