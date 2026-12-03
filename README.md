@@ -3,7 +3,7 @@
 [![Latest stable release](https://img.shields.io/github/v/release/Solarion63/HarnMasterV3.5.2?label=stable%20release)](https://github.com/Solarion63/HarnMasterV3.5.2/releases)
 [![Issues](https://img.shields.io/github/issues/Solarion63/HarnMasterV3.5.2)](https://github.com/Solarion63/HarnMasterV3.5.2/issues)
 
-An **unofficial HârnMaster 3 game system** for [Foundry Virtual Tabletop](https://foundryvtt.com/). This repository is the authoritative source for this Foundry **V14** edition, developed and maintained for V14 by **Solarion63**, building on the original work of Toasty, Valcorin and contributors.
+An **unofficial HârnMaster 3 game system** for [Foundry Virtual Tabletop](https://foundryvtt.com/). This repository is the authoritative source for this Foundry **V14** edition, developed and maintained for V14 by **Solarion63**, based on Valcorin's V13-compatible adaptation of the original system created by ToastyGM.
 
 **Current manifest:** `2.0.1`. The checked-in `system.json` specifies **Foundry V14 minimum**, verified against **14.365**. This is the stable V14 baseline, not a declaration that every HârnMaster rule is automated or every optional third-party module has been tested.
 
@@ -139,9 +139,17 @@ The old manual Bash packaging script has been retired from this README. The repo
 
 The [local historical screenshot walkthrough](docs/WALKTHROUGH.md) uses repository-local images. Current documentation and support for this edition are maintained exclusively in this repository. Historical screenshots are not a current V14 interface reference.
 
-## Credits, intellectual property and licenses
+## Project history and credits
 
-**Solarion63** leads development and maintenance of this Foundry V14 edition, including the V14 migration, rules automation enhancements, creature anatomy templates, release engineering, and repository maintenance. The manifest lists Solarion63 first, followed by original developers **Toasty** and **Valcorin**. Other contributions remain credited in the Git history and preserved notices; no original authorship is reassigned.
+This project is an independently maintained derivative of the original HârnMaster 3 game system (`hm3`) for Foundry Virtual Tabletop.
+
+- **ToastyGM** — Sole creator and original developer of the HârnMaster 3 Foundry system.
+- **Valcorin** — Later developed a Foundry V13-compatible adaptation of ToastyGM's system and shared it in ToastyGM's Discord community in response to requests for V13 compatibility.
+- **Solarion63** — Lead developer and maintainer of this distribution, based on Valcorin's V13 adaptation, responsible for the V14 migration and subsequent rules automation enhancements, creature anatomy templates, interface modernization, testing, release engineering and repository maintenance.
+
+The manifest lists Solarion63 first as the maintainer of this distribution, followed by Toasty (ToastyGM) and Valcorin. Other contributions remain credited in the Git history and preserved notices; no original authorship is reassigned. This distribution pursues an independent roadmap focused on rules fidelity, usability, automation and long-term maintainability.
+
+## Intellectual property and licenses
 
 This is an unofficial **HârnFanon** work derived from material created by **N. Robin Crossby**. It is not affiliated with or endorsed by the creators or publishers of Hârn or HârnMaster. Hârn, HârnMaster and HârnWorld are associated with N. Robin Crossby and Columbia Games; obtain the official games and rules from [Columbia Games](https://columbiagames.com/harn/).
 
