@@ -315,11 +315,10 @@ Planned scope:
 
 ### Regression Tests for Review Findings
 
-**Status:** Partly done — PR #49 added `scripts/test-utility-rules.mjs`, covering `getAssocSkill()`, sunsign matching in `calcSkillBase()` and `aeChanges()` labels for all V14 change types. It is not yet run in CI.
+**Status:** Partly done — PR #49 added `scripts/test-utility-rules.mjs`, covering `getAssocSkill()`, sunsign matching in `calcSkillBase()` and `aeChanges()` labels for all V14 change types. It runs in CI as the "Run utility rules regression tests" step of `.github/workflows/validate.yml`.
 
 Planned scope:
 
-- Add `scripts/test-utility-rules.mjs` to `.github/workflows/validate.yml`. Do this after open PRs #48 and #32, which also edit that workflow, are merged or closed.
 - Add tests for `calcSkillBase()` formula validation, `getImagePath()`, and Active Effect change filtering in `actor.js` (named-skill and named-weapon effects).
 
 ## Build and Repository Maintenance
@@ -337,19 +336,6 @@ Planned scope:
 - keep compiled `css/hm3.css` deterministic and committed;
 - use the existing `Validate Build Toolchain` workflow to require a clean reproducible build;
 - treat stylesheet-source restructuring separately from gameplay/runtime changes.
-
-### GitHub Actions Runtime Versions
-
-**Status:** Deferred repository maintenance
-
-The reviewed `.github/workflows/build.yml` and `validate.yml` still pin checkout/setup-node v4 and use project Node 22. Review supported action majors and runner compatibility before upgrading; the project Node version is distinct from the action runtime.
-
-Planned scope:
-
-- adopt supported major versions of GitHub-maintained actions as they become available;
-- keep repository workflows on a supported Node version;
-- preserve the current read-only default workflow permissions and explicit least-privilege permissions;
-- verify release packaging and validation workflows after any action-version changes.
 
 ## Architecture
 
@@ -417,6 +403,7 @@ The following items are recorded as completed based on historical acceptance and
   - HM3 effect paths call `ActiveEffect.applyChange` instead of the deprecated `ActiveEffect#apply` (removed in V16);
   - the Effects tab labels V14 string change types instead of showing "custom".
   - The review's concern that change priority would become `NaN` without `mode` did not reproduce: V14 fills in `priority` (20 for Add) on new changes. `module/damage-v14.js` `rollData.data.items` was confirmed valid.
+- **GitHub Actions runtime versions** — PR #32 moved every workflow to `actions/checkout` v7, `actions/setup-node` v7, `actions/upload-artifact` v7 and `actions/github-script` v9, which run on Node 24. This removes GitHub's Node 20 deprecation warning. Read-only default and least-privilege workflow permissions are unchanged, and the project Node version (22) is separate from the action runtime. The RC artifact cleanup workflow, the only one not exercised by #32's checks, was verified by a manual dry run on 2026-12-04 (14 artifacts examined, none eligible, none deleted). Dependabot continues to propose future action majors.
 
 ## Remaining release engineering
 
