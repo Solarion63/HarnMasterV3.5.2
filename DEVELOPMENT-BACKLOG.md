@@ -102,6 +102,226 @@ Planned scope:
 - Preserve ownership/socket authority requirements for Actor/Item updates.
 - Do not unequip the item for fumble results that do not actually cause it to be dropped.
 
+## Correctness Defects
+
+These items come from a source review of `master` on 2026-12-04 and from runtime testing of PR #49. Items marked **Verify** depend on Foundry V14 behavior that must be confirmed in a test world before changing code. Four defects from the review, plus two V14 Active Effect issues found while testing them, were fixed in PR #49 (see Completed work).
+
+### "Now (Game Time)" Effect Start Creates a 1-Second Duration
+
+**Status:** Open — `module/effect.js` `onManageActiveEffect()` `create` action (around lines 59–66). Found during PR #49 runtime testing.
+
+Choosing "Now (game time)" when adding an Active Effect sets `duration.value = 1` with units `seconds`. The "Now (combat)" option likewise sets a 1-round duration. Because HM3 sets `CONFIG.ActiveEffect.expiryAction = "delete"`, an effect left at that placeholder is deleted the next time game time advances, often before the user notices the Remaining column shows "1 sec".
+
+Planned scope:
+
+- Decide whether the start options should record only the start time and leave the duration empty, or prompt for a duration.
+- If a placeholder duration is kept, make it obvious in the dialog and on the sheet that the duration must be set.
+- Confirm combat-start effects still expire correctly when a duration is set.
+
+### HM3 Active Effect Configuration Sheet Is Ignored in V14
+
+**Status:** Open — `module/hm3-active-effect-config.js`; `templates/effect/active-effect-config.html`. Found during PR #49 runtime testing.
+
+`HM3ActiveEffectConfig` overrides `defaultOptions` and `getData()`, which belong to the pre-V13 Application API. V14's `ActiveEffectConfig` is an ApplicationV2 sheet and never calls them, so the HM3 template and its key dropdown (`HM3.activeEffectKey`: "Weapon Attack ML", "Skill EML" and so on) are not shown. Users see the core sheet with a free-text Attribute Key field and must type keys such as `system.eph.itemAMLMod` from memory. The HM3 template also still reads the removed `change.mode` field.
+
+Planned scope:
+
+- Reimplement the sheet with ApplicationV2 `PARTS` / `_prepareContext()`, or customize only the core sheet's key field, so users can pick HM3 keys by label.
+- Use V14 string change types instead of `mode` in any HM3 template.
+- Document the `<item name>:<value>` format for Skill EML, Weapon Attack ML and Weapon Defense ML on the sheet. Missile weapon items are named after the missile with the skill in parentheses, for example `Arrow (Longbow)`.
+- Coordinate with UI2 implementation.
+
+### Encumbrance Differs on Non-Owner Clients
+
+**Status:** Open — `module/actor/actor.js` `calcTotalGearWeight()` (around line 489).
+
+The method returns early when the current user does not own the Actor. Observers and other players therefore see zero total weight and encumbrance, with a lower physical penalty and higher skill levels than the owner and GM see.
+
+Planned scope:
+
+- Calculate weight for every client, because derived data must be the same everywhere.
+- Confirm that observer sheets and any cross-client combat calculations show the owner's values.
+
+### Limited-Permission Sheet Template Selection
+
+**Status:** Verify — `module/actor/actor-sheet-v2.js` `_renderHTML()` overrides (around lines 740, 760 and 780).
+
+The template is chosen by changing the shared static `this.constructor.PARTS`. This affects every open sheet of that class, and V14 may have already read the part configuration before `_renderHTML()` runs. A limited-permission player might be shown the full sheet, at least on first open.
+
+Planned scope:
+
+- Choose the template in `_configureRenderParts()` without changing the static `PARTS`.
+- Test limited, observer and owner permissions with several sheets open.
+
+### Custom Macro Creation Uses the `temporary` Option
+
+**Status:** Verify — `module/actor/actor.js` `runCustomMacro()` (around line 1260); `module/item/item.js` `runCustomMacro()` (around line 279).
+
+`Macro.create(..., { temporary: true })` is a legacy option; the current form is `new Macro(data)`. The Actor version's error message also reads `actorData.system.macros`, which would throw.
+
+Planned scope:
+
+- Construct an in-memory `Macro` instead.
+- Fix the error-message property path.
+- Test Actor and Item custom macros, including ones that use `await`.
+
+### Cross-Scene Token Lookups in Combat Actions
+
+**Status:** Open — `canvas.tokens.get(id)` in `module/hm3.js` `preCreateCombatant` (around line 236), the `tokenFromId` helpers in the combat modules, `module/combat-api.js`, and `HarnMasterActor._onChatCardAction()`.
+
+`canvas.tokens.get()` only searches the scene the client is viewing. A player viewing a different scene cannot use Dodge, Block, Ignore or Counterstrike buttons, and initiative is not filled in when a combatant is added from another scene. The `injury` chat action also uses `token.actor` without checking that the token exists.
+
+Planned scope:
+
+- Store token UUIDs on chat cards and resolve them with `fromUuid` / `fromUuidSync`.
+- Use `combatant.actor` for initiative.
+- Keep the current ID attributes long enough that existing chat cards still work.
+- Add the missing null check to the `injury` action.
+
+## Performance and Efficiency
+
+These items come from the same 2026-12-04 source review. Measure before and after each change in a representative world; none of them may change rules results.
+
+### Consolidate World-Time Actor Scanning
+
+**Status:** Open — `module/bloodloss-service.js` (around line 92), `module/shock-out-of-combat-v14.js` (around line 27) and `module/blood-regeneration-reminder-v14.js` (around line 15).
+
+Each service handles every world-time change by checking every world Actor and calling `token.actor` on every token in every scene. For unlinked tokens this builds a synthetic Actor and runs full data preparation. It happens three times per change, and with `roundTime = 10` that is every combat round.
+
+Planned scope:
+
+- Use one world-time handler that runs on the active GM only and calls the three services in order.
+- Check a small candidate set: world Actors plus tokens whose stored overrides contain bleeding effects, Bloodloss injuries or Shock flags, so most tokens are skipped without building a synthetic Actor.
+- Optionally keep a set of affected Actor UUIDs up to date from the Item and Active Effect create/delete hooks.
+- Keep processing calls in sequence so overlapping time advances are still handled safely.
+
+### Reduce Actor Data-Preparation Passes
+
+**Status:** Open — `module/actor/actor.js` `prepareBaseData()` / `prepareDerivedData()` and helpers; `module/utility.js` `calcSkillBase()` and `getImagePath()`.
+
+Data preparation runs on every Actor update on every client, and it loops over the Actor's items about 12 times. Other costs:
+
+- `applySkillTypeActiveEffect()` runs once per skill, and each call goes through every effect and change and copies them.
+- `_calcGearWeightTotals()` finds each item's container with `items.find()` inside a loop.
+- `calcTotalGearWeight()` repeats the same weight walk.
+- `_applySkillActiveEffects()` copies the whole item collection to an array for each change.
+- `calcSkillBase()` re-reads the formula text on every preparation.
+- `getImagePath()` runs the same regular expression once per icon key.
+
+Planned scope:
+
+- Sort items by type once per preparation and build a name-to-item map.
+- Build the relevant Active Effect changes once per preparation, grouped by skill type and by named item.
+- Use `items.get()` for container lookups and merge the two gear-weight passes.
+- Cache the parsed skill-base formula until the formula text changes.
+- In `getImagePath()`, try a direct map lookup first and run the regular expression once.
+- Compare derived values before and after the change on representative character and creature Actors.
+
+### Load Only Required Compendium Entries on Actor Creation
+
+**Status:** Open — `module/actor/actor.js` `addItemsFromPack()` (around line 145).
+
+Creating a character or creature loads every document in `hm3.character` with `pack.getDocuments()`, then filters it with an `async` loop and an unnecessary promise chain.
+
+Planned scope:
+
+- Read the compendium index, find the IDs of the needed names, and fetch only those documents.
+- Replace the promise chain with a plain loop.
+- Keep the configured skill order and the `createdTime` initialization.
+
+### Consolidate Chat-Card Action Binding
+
+**Status:** Open — seven `renderChatMessageHTML` hooks in `module/hm3.js`, `module/chat-actions-v14.js`, `module/combat-defense-v14.js`, `module/combat-counterstrike-v14.js`, `module/combat-dta-v14.js`, `module/combat-consequences-v14.js` and `module/weapon-break-v14.js`.
+
+Every rendered message is scanned by seven hooks, each with its own copy of `rootsFromRender`. Loading the chat log on login multiplies this by hundreds of messages. Binding depends on script load order and on `hm3Bound` markers. Weapon-break resolution starts when a message is drawn on screen.
+
+Planned scope:
+
+- Use one click listener on the chat log with a table that maps each `data-action` to its handler. Include popped-out chat.
+- Keep the per-message visibility pass (hiding buttons the user cannot use) as the only render-time work.
+- Remove the `hm3Bound` markers and the transitional `chat-actions-v14.js` module.
+- Start weapon-break resolution from `createChatMessage` on the authoritative client instead of on render.
+
+### Actor Sheet Render and Save Cost
+
+**Status:** Open — `module/actor/actor-sheet-v2.js`.
+
+- `actorDocument.toObject(false)` copies the whole Actor and its items on every redraw.
+- Each field change saves the entire form, and closing the sheet saves it again.
+- Each rich-text editor saves on both `save` and `change`, so one edit sends two updates.
+- The sheet is a single part, so any change redraws everything.
+- `#prepareEffects()` fetches each effect's source name one after another.
+
+Planned scope:
+
+- Remove the `actor` context copy if templates only need `adata` / `actorDocument`.
+- Use the built-in ApplicationV2 `submitOnChange` form handling so only changed fields are sent, and save only once per rich-text edit.
+- Split the sheet into one part per tab and redraw only the affected part. Coordinate this with UI2 implementation.
+- Fetch effect source names together with `Promise.all`.
+
+### Migration Trigger and Batching
+
+**Status:** Open — `module/hm3.js` `ready` hook (around line 209); `module/migrations.js` `migrateWorld()`.
+
+A full migration of every Actor, Item, unlinked token and world compendium runs on every system version increase, even when no data change is needed. When it runs, it updates one document at a time.
+
+Planned scope:
+
+- Add a separate migration-schema version that changes only when migration rules change.
+- Group updates (for example `Actor.updateDocuments` / `Item.updateDocuments`, and embedded updates per parent).
+- Keep the current behavior of recording failures and not advancing the version.
+
+## Code Quality and Cleanup
+
+### Shared Active-GM Authority Helper
+
+**Status:** Open — the same "is this the active GM?" function is written separately in `bloodloss-service.js`, `medical-service.js`, `shock-turn-v14.js`, `shock-out-of-combat-v14.js` and `blood-regeneration-reminder-v14.js`.
+
+Planned scope:
+
+- Replace the copies with one shared helper based on `game.users.activeGM?.isSelf`, keeping the owner fallback used by `authoritativeEffectHookClient()`.
+
+### Chat Content Safety and Combat Card Data
+
+**Status:** Open — `module/blood-regeneration-reminder-v14.js` (around line 55) inserts `actor.name` directly into HTML. Defense and counterstrike buttons carry combat values (`effAml`, `impactMod` and others) as editable markup attributes.
+
+Planned scope:
+
+- Move the regeneration reminder to a Handlebars template, as the other reminder cards already do, or escape interpolated values.
+- Store combat-card values in message flags and read them from there instead of from button attributes.
+
+### Remove Unused Code
+
+**Status:** Open — no imports or manifest references were found for these files.
+
+Planned scope:
+
+- Remove `module/actor/character-sheet.js`, `creature-sheet.js`, `container-sheet.js`, `base-actor-sheet.js` (imported only by those three), `module/item/item-sheet.js`, `module/hm3-active-effect.js` and `lib/some-lib/`.
+- Remove the old `Dialog.prompt` `HarnMasterActor.createDialog()` in `actor.js` (replaced by `actor-create-dialog-v14.js`) and the commented-out `applyWeaponActiveEffect()`.
+- Remove the obsolete `squeeze` / `tear` totals in `_generateArmorLocationMap()`. These fields were removed by migration, so the totals are `NaN` and unused.
+- Decide whether `_calcGearWeightTotals()` should save its container reset to `on-person` once, rather than changing item data during preparation.
+- Move the default description and biography HTML in `HarnMasterActor._preCreate()` to template files or language strings.
+
+### Stylesheet Packaging
+
+**Status:** Deferred — coordinate with the Sass `@use` migration and UI modernization.
+
+The manifest loads eight stylesheets, and the release ships `css/hm3.css.map`.
+
+Planned scope:
+
+- Combine stylesheets in the gulp build where load order allows.
+- Exclude the source map from release packages.
+
+### Regression Tests for Review Findings
+
+**Status:** Partly done — PR #49 added `scripts/test-utility-rules.mjs`, covering `getAssocSkill()`, sunsign matching in `calcSkillBase()` and `aeChanges()` labels for all V14 change types. It is not yet run in CI.
+
+Planned scope:
+
+- Add `scripts/test-utility-rules.mjs` to `.github/workflows/validate.yml`. Do this after open PRs #48 and #32, which also edit that workflow, are merged or closed.
+- Add tests for `calcSkillBase()` formula validation, `getImagePath()`, and Active Effect change filtering in `actor.js` (named-skill and named-weapon effects).
+
 ## Build and Repository Maintenance
 
 ### Migrate Sass `@import` to `@use` / `@forward`
@@ -189,6 +409,14 @@ The following items are recorded as completed based on historical acceptance and
 - **CSS build-toolchain modernization / Dependabot dependency cleanup** — completed in PR #16 with a modern Node 22-compatible toolchain, regenerated lockfile, reproducible build validation, and zero high-severity npm audit findings at merge time.
 - **Blood Regeneration** — implemented in PR #18 using the system-owned Bloodloss Injury and Bloodloss service. Bloodloss now uses H6, regeneration tests `6 × Endurance` once per five days, MS/CS reduce Bloodloss by 1/2 BP, failed rolls have no effect, resolved Bloodloss Injuries are removed at 0 BP, and owners/GMs receive a one-time private reminder when a new regeneration roll becomes available.
 - **Legacy ActorDelta migration operators** — fixed in PR #20; pre-v14 `-=field` / `==field` operator keys in unlinked Token ActorDeltas are normalized before base Actor updates, preventing Foundry v14 migration warnings while preserving token-specific overrides.
+- **Code review correctness fixes and V14 Active Effect compatibility** — fixed in PR #49 and runtime accepted on commit `3bd9b9f` in a Foundry V14 test world (2026-12-04):
+  - named-weapon Weapon Attack ML / Weapon Defense ML effects now apply (a `for...in` loop over an iterator had discarded them);
+  - `getAssocSkill()` reads V14 Item names instead of the removed `.data` wrapper;
+  - `HarnMasterItem._preCreate()` uses the Item's own type and name, so new invocations get a default deity and default icons resolve, and it awaits `super._preCreate()`;
+  - dual sunsigns such as "Ulandus / Aralius" match both signs;
+  - HM3 effect paths call `ActiveEffect.applyChange` instead of the deprecated `ActiveEffect#apply` (removed in V16);
+  - the Effects tab labels V14 string change types instead of showing "custom".
+  - The review's concern that change priority would become `NaN` without `mode` did not reproduce: V14 fills in `priority` (20 for Add) on new changes. `module/damage-v14.js` `rollData.data.items` was confirmed valid.
 
 ## Remaining release engineering
 
