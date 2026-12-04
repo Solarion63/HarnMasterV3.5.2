@@ -11,11 +11,23 @@ const attr = (tag, name) => {
   return m?.[2] ?? null;
 };
 
+// Remove XML comments until none remain, so nested or overlapping markers such
+// as "<!<!---->--" cannot leave a comment opener behind after a single pass.
+function stripComments(text) {
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<!--[\s\S]*?-->/g, "");
+  } while (text !== previous);
+  return text;
+}
+
 // Deliberately restricted to simple path-only SVGs. Do not claim matches for
 // transforms, clipping, external resources, CSS, or unsupported geometry.
 export function geometry(svg) {
-  const clean = svg.replace(/<!--[\s\S]*?-->/g, "").replace(/<\?xml[^?]*\?>/g, "").trim();
-  if (/<!(?:DOCTYPE|ENTITY)|&|<\s*(?!\/?(?:svg|path)\b)[a-z]/i.test(clean)) return null;
+  const clean = stripComments(svg).replace(/<\?xml[^?]*\?>/g, "").trim();
+  // Any comment marker left after stripping is malformed markup: reject it.
+  if (/<!(?:--|DOCTYPE|ENTITY)|-->|&|<\s*(?!\/?(?:svg|path)\b)[a-z]/i.test(clean)) return null;
   const root = clean.match(/^<svg\b[^>]*>/i)?.[0];
   if (!root || !/<\/svg>\s*$/i.test(clean)) return null;
   const viewBox = attr(root, "viewBox")?.trim().split(/[\s,]+/).map(Number);

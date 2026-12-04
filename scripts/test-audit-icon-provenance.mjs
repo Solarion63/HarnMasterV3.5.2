@@ -27,6 +27,13 @@ test("unsupported or potentially rendering-altering constructs are rejected", ()
   }
   assert.equal(geometry(svg(art,'preserveAspectRatio="none"')), null);
 });
+test("comments are ignored, but malformed or nested comment markers are rejected", () => {
+  const plain = geometry(svg(art));
+  assert.equal(geometry('<!-- Game-Icons -->'+svg('<!-- art -->'+art)).key, plain.key);
+  for (const body of ['<!<!---->--'+art, '<!-- unterminated '+art, '<!--<!---->-->'+'<path d="M3 3L4 4Z"/>'+art]) {
+    assert.equal(geometry(svg(body)), null);
+  }
+});
 test("directory scan distinguishes exact, candidate, ambiguous, unmatched and unsupported", () => {
   const root = mkdtempSync(join(tmpdir(),"hm3-icon-audit-"));
   try {
