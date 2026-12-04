@@ -183,10 +183,10 @@ export function calcSkillBase(item) {
                         // we must get the actor's sunsign to see if it matches. Actors may
                         // specify the sunsign as a dual sunsign, in which case the two parts
                         // must be separated either by a dash or a forward slash
-                        let actorSS = actorData.sunsign.trim().toLowerCase().split(/[-\/]/);
-    
-                        // Call 'trim' function on all strings in actorSS
-                        actorSS.map(Function.prototype.call, String.prototype.trim);
+                        const actorSS = String(actorData.sunsign ?? '')
+                            .toLowerCase()
+                            .split(/[-\/]/)
+                            .map(sign => sign.trim());
     
                         // Now, check whether our sunsign matches any of the actor's sunsigns
                         if (actorSS.includes(ssParts[0])) {
@@ -290,7 +290,7 @@ export function getImagePath(name) {
 export function getAssocSkill(name, skillsItemArray, defaultSkill) {
     if (!name || !skillsItemArray || !skillsItemArray.length) return defaultSkill;
 
-    const skills = skillsItemArray.map(s => s.data.name);
+    const skills = skillsItemArray.map(s => s.name);
 
     const lcName = name.toLowerCase();
     const re = /\[([^\)]+)\]/i;
@@ -372,7 +372,6 @@ export function aeChanges(effect) {
     }
 
     return effect.changes.map(ch => {
-        const types = CONST.ACTIVE_EFFECT_CHANGE_TYPES;
         const key = ch.key;
         let val = 0;
         let prefix = '';
@@ -397,16 +396,19 @@ export function aeChanges(effect) {
             val = ch.value;
             prefix = HM3.activeEffectKey[key];
         }
+        // Foundry V14 change types are lowercase strings ("add", "multiply", ...).
         switch (ch.type) {
-            case types.ADD:
+            case 'add':
                 return `${prefix} ${val < 0 ? '-' : '+'} ${Math.abs(val)}`;
-            case types.MULTIPLY:
+            case 'subtract':
+                return `${prefix} - ${val}`;
+            case 'multiply':
                 return `${prefix} x ${val}`;
-            case types.OVERRIDE:
+            case 'override':
                 return `${prefix} = ${val}`;
-            case types.UPGRADE:
+            case 'upgrade':
                 return `${prefix} >= ${val}`;
-            case types.DOWNGRADE:
+            case 'downgrade':
                 return `${prefix} <= ${val}`;
             default:
                 return `${prefix} custom`;

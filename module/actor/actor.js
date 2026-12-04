@@ -1025,7 +1025,7 @@ export class HarnMasterActor extends Actor {
         // Apply all changes
         for (let change of changes) {
             if (!change.item) continue;  // THIS IS AN ERROR; Should generate an error
-            change.effect.apply(change.item, change);
+            change.effect.constructor.applyChange(change.item, change);
             this.roundChange(change.item, change);
         }
     }
@@ -1049,11 +1049,9 @@ export class HarnMasterActor extends Actor {
                     if (val.length != 2) return false;
                     const magnitude = Number.parseInt(val[1], 10);
                     if (isNaN(magnitude)) return false;
-                    const skillName = val[0];
-                    for (let item in this.items.values()) {
-                        if ((item.name === skillName) && 
-                        (item.type === 'weapongear' || item.type === 'missilegear')) return true;
-                    }
+                    const weaponName = val[0];
+                    return this.items.some(item => item.name === weaponName &&
+                        (item.type === 'weapongear' || item.type === 'missilegear'));
                 }
                 
                 return false;
@@ -1065,11 +1063,9 @@ export class HarnMasterActor extends Actor {
                     if (val.length != 2) return false;
                     const magnitude = Number.parseInt(val[1], 10);
                     if (isNaN(magnitude)) return false;
-                    const skillName = val[0];
-                    for (let item in this.items.values()) {
-                        if ((item.name === skillName) && 
-                        item.type === 'weapongear') return true;
-                    }
+                    const weaponName = val[0];
+                    return this.items.some(item => item.name === weaponName &&
+                        item.type === 'weapongear');
                 }
                 
                 return false;
@@ -1104,7 +1100,7 @@ export class HarnMasterActor extends Actor {
         // Apply all changes
         for (let change of changes) {
             if (!change.item) continue;  // THIS IS AN ERROR; Should generate an error
-            change.effect.apply(change.item, change);
+            change.effect.constructor.applyChange(change.item, change);
             this.roundChange(change.item, change);
         }
     }
@@ -1148,7 +1144,7 @@ export class HarnMasterActor extends Actor {
 
         // Apply all changes
         for (let change of changes) {
-            change.effect.apply(this, change);
+            change.effect.constructor.applyChange(this, change);
             const result = this.roundChange(this, change);
             if (result !== null) overrides[change.key] = result;
         }
@@ -1190,7 +1186,7 @@ export class HarnMasterActor extends Actor {
 
         // Apply all changes
         for (let change of changes) {
-            change.effect.apply(skill, change);
+            change.effect.constructor.applyChange(skill, change);
             this.roundChange(skill, change);
         }
     }
