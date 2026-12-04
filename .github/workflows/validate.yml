@@ -60,6 +60,9 @@ jobs:
       - name: Run ActorDelta migration regression tests
         run: node scripts/test-migration-operators.mjs
 
+      - name: Test SVG provenance matching
+        run: node --test scripts/test-audit-icon-provenance.mjs
+
       - name: Verify required system files
         shell: bash
         run: |
