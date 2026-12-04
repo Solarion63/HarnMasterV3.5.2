@@ -30,7 +30,8 @@ test("unsupported or potentially rendering-altering constructs are rejected", ()
 test("comments are ignored, but malformed or nested comment markers are rejected", () => {
   const plain = geometry(svg(art));
   assert.equal(geometry('<!-- Game-Icons -->'+svg('<!-- art -->'+art)).key, plain.key);
-  for (const body of ['<!<!---->--'+art, '<!-- unterminated '+art, '<!--<!---->-->'+'<path d="M3 3L4 4Z"/>'+art]) {
+  assert.equal(geometry(svg('<!-- html-style end --!>'+art)).key, plain.key);
+  for (const body of ['<!<!---->--'+art, '<!-- unterminated '+art, '<!--<!---->-->'+'<path d="M3 3L4 4Z"/>'+art, '<!--<!-- x --!>--!>'+'<path d="M3 3L4 4Z"/>'+art]) {
     assert.equal(geometry(svg(body)), null);
   }
 });

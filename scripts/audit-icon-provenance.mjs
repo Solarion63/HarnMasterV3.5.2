@@ -11,13 +11,14 @@ const attr = (tag, name) => {
   return m?.[2] ?? null;
 };
 
-// Remove XML comments until none remain, so nested or overlapping markers such
-// as "<!<!---->--" cannot leave a comment opener behind after a single pass.
+// Remove comments until none remain, so nested or overlapping markers such as
+// "<!<!---->--" cannot leave a comment opener behind after a single pass.
+// "--!>" is accepted as a comment end because HTML parsers treat it as one.
 function stripComments(text) {
   let previous;
   do {
     previous = text;
-    text = text.replace(/<!--[\s\S]*?-->/g, "");
+    text = text.replace(/<!--[\s\S]*?--!?>/g, "");
   } while (text !== previous);
   return text;
 }
@@ -27,7 +28,7 @@ function stripComments(text) {
 export function geometry(svg) {
   const clean = stripComments(svg).replace(/<\?xml[^?]*\?>/g, "").trim();
   // Any comment marker left after stripping is malformed markup: reject it.
-  if (/<!(?:--|DOCTYPE|ENTITY)|-->|&|<\s*(?!\/?(?:svg|path)\b)[a-z]/i.test(clean)) return null;
+  if (/<!(?:--|DOCTYPE|ENTITY)|--!?>|&|<\s*(?!\/?(?:svg|path)\b)[a-z]/i.test(clean)) return null;
   const root = clean.match(/^<svg\b[^>]*>/i)?.[0];
   if (!root || !/<\/svg>\s*$/i.test(clean)) return null;
   const viewBox = attr(root, "viewBox")?.trim().split(/[\s,]+/).map(Number);
