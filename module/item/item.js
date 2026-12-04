@@ -115,7 +115,8 @@ export class HarnMasterItem extends Item {
 
     /** @override */
     async _preCreate(data, options, user) {
-        super._preCreate(data, options, user);
+        const allowed = await super._preCreate(data, options, user);
+        if (allowed === false) return false;
         const itemData = this.system;
 
         const updateData = {};
@@ -164,7 +165,7 @@ export class HarnMasterItem extends Item {
             // If it is a invocation, initialize the diety to the
             // first ritual skill found; it is really unimportant what the
             // value is, so long as it is a valid skill for this character
-            if (itemData.type === 'invocation' && !itemData.diety) {
+            if (this.type === 'invocation' && !itemData.diety) {
                 for (let skill of this.actor.itemTypes.skill.values()) {
                     if (skill.system.type === 'Ritual') {
                         updateData['system.diety'] = skill.name;
@@ -177,15 +178,15 @@ export class HarnMasterItem extends Item {
 
         // If the image was not specified (or is default),
         // then set it based on the item name
-        if (!updateData.img || updateData.img === Item.DEFAULT_ICON) updateData.img = utility.getImagePath(itemData.name);
+        if (!updateData.img || updateData.img === Item.DEFAULT_ICON) updateData.img = utility.getImagePath(this.name);
 
         // Setup Image Icon only if it is currently the default icon
         if (!updateData.img) {
-            switch (itemData.type) {
+            switch (this.type) {
                 case 'skill':
-                    if (itemData.system.type === 'Ritual') {
+                    if (itemData.type === 'Ritual') {
                         updateData.img = utility.getImagePath(HM3.defaultRitualIconName);
-                    } else if (itemData.system.type === 'Magic') {
+                    } else if (itemData.type === 'Magic') {
                         updateData.img = utility.getImagePath(HM3.defaultMagicIconName);
                     }
                     break;
@@ -196,7 +197,7 @@ export class HarnMasterItem extends Item {
     
                 case 'spell':
                     // Base image on convocation name
-                    updateData.img = utility.getImagePath(itemData.system.convocation);
+                    updateData.img = utility.getImagePath(itemData.convocation);
                     if (!updateData.img) {
                         // If convocation image wasn't found, use default
                         updateData.img = utility.getImagePath(HM3.defaultMagicIconName);
@@ -205,7 +206,7 @@ export class HarnMasterItem extends Item {
     
                 case 'invocation':
                     // Base image on diety name
-                    updateData.img = utility.getImagePath(itemData.system.diety);
+                    updateData.img = utility.getImagePath(itemData.diety);
                     if (!updateData.img) {
                         // If diety name wasn't found, use default
                         updateData.img = utility.getImagePath(HM3.defaultRitualIconName);
@@ -226,7 +227,7 @@ export class HarnMasterItem extends Item {
 
                 case 'weapongear':
                 case 'missilegear':
-                    updateData.img = utility.getImagePath(itemData.system.assocSkill);
+                    updateData.img = utility.getImagePath(itemData.assocSkill);
                     break;
             }
 

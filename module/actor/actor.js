@@ -1049,11 +1049,9 @@ export class HarnMasterActor extends Actor {
                     if (val.length != 2) return false;
                     const magnitude = Number.parseInt(val[1], 10);
                     if (isNaN(magnitude)) return false;
-                    const skillName = val[0];
-                    for (let item in this.items.values()) {
-                        if ((item.name === skillName) && 
-                        (item.type === 'weapongear' || item.type === 'missilegear')) return true;
-                    }
+                    const weaponName = val[0];
+                    return this.items.some(item => item.name === weaponName &&
+                        (item.type === 'weapongear' || item.type === 'missilegear'));
                 }
                 
                 return false;
@@ -1065,11 +1063,9 @@ export class HarnMasterActor extends Actor {
                     if (val.length != 2) return false;
                     const magnitude = Number.parseInt(val[1], 10);
                     if (isNaN(magnitude)) return false;
-                    const skillName = val[0];
-                    for (let item in this.items.values()) {
-                        if ((item.name === skillName) && 
-                        item.type === 'weapongear') return true;
-                    }
+                    const weaponName = val[0];
+                    return this.items.some(item => item.name === weaponName &&
+                        item.type === 'weapongear');
                 }
                 
                 return false;
