@@ -372,7 +372,6 @@ export function aeChanges(effect) {
     }
 
     return effect.changes.map(ch => {
-        const types = CONST.ACTIVE_EFFECT_CHANGE_TYPES;
         const key = ch.key;
         let val = 0;
         let prefix = '';
@@ -397,16 +396,19 @@ export function aeChanges(effect) {
             val = ch.value;
             prefix = HM3.activeEffectKey[key];
         }
+        // Foundry V14 change types are lowercase strings ("add", "multiply", ...).
         switch (ch.type) {
-            case types.ADD:
+            case 'add':
                 return `${prefix} ${val < 0 ? '-' : '+'} ${Math.abs(val)}`;
-            case types.MULTIPLY:
+            case 'subtract':
+                return `${prefix} - ${val}`;
+            case 'multiply':
                 return `${prefix} x ${val}`;
-            case types.OVERRIDE:
+            case 'override':
                 return `${prefix} = ${val}`;
-            case types.UPGRADE:
+            case 'upgrade':
                 return `${prefix} >= ${val}`;
-            case types.DOWNGRADE:
+            case 'downgrade':
                 return `${prefix} <= ${val}`;
             default:
                 return `${prefix} custom`;

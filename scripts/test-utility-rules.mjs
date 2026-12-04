@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { calcSkillBase, getAssocSkill } from "../module/utility.js";
+import { aeChanges, calcSkillBase, getAssocSkill } from "../module/utility.js";
 
 // getAssocSkill must read V14 Item names directly (no legacy `.data` wrapper).
 const skills = [
@@ -43,5 +43,30 @@ for (const [sunsign, expected, label] of cases) {
   assert.equal(item.system.skillBase.isFormulaValid, true, `${label}: formula must be valid`);
   assert.equal(item.system.skillBase.value, expected, `${label}: "${sunsign}"`);
 }
+
+// aeChanges must label Foundry V14 string change types instead of reporting "custom".
+const effectWith = changes => ({ changes });
+assert.equal(
+  aeChanges(effectWith([{ key: "system.eph.itemDMLMod", type: "add", value: "Longbow:10" }])),
+  "Longbow DML + 10",
+  "named-weapon add change"
+);
+assert.equal(
+  aeChanges(effectWith([{ key: "system.eph.itemAMLMod", type: "add", value: "Arrow (Longbow):-5" }])),
+  "Arrow (Longbow) AML - 5",
+  "negative named-weapon add change"
+);
+assert.equal(
+  aeChanges(effectWith([{ key: "system.eph.meleeAMLMod", type: "add", value: "5" }])),
+  "Melee Attacks + 5",
+  "configured key add change"
+);
+assert.equal(aeChanges(effectWith([{ key: "system.eph.fatigue", type: "subtract", value: "2" }])), "Fatigue - 2");
+assert.equal(aeChanges(effectWith([{ key: "system.eph.move", type: "multiply", value: "2" }])), "Move x 2");
+assert.equal(aeChanges(effectWith([{ key: "system.endurance", type: "override", value: "10" }])), "Endurance = 10");
+assert.equal(aeChanges(effectWith([{ key: "system.endurance", type: "upgrade", value: "10" }])), "Endurance >= 10");
+assert.equal(aeChanges(effectWith([{ key: "system.endurance", type: "downgrade", value: "10" }])), "Endurance <= 10");
+assert.equal(aeChanges(effectWith([{ key: "system.endurance", type: "custom", value: "10" }])), "Endurance custom");
+assert.equal(aeChanges(effectWith([])), "No Changes");
 
 console.log("Utility rules regression tests passed.");
