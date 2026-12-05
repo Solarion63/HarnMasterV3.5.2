@@ -104,7 +104,7 @@ Planned scope:
 
 ## Correctness Defects
 
-These items come from a source review of `master` on 2026-12-04 and from runtime testing of PR #49. Items marked **Verify** depend on Foundry V14 behavior that must be confirmed in a test world before changing code. Four defects from the review, plus two V14 Active Effect issues found while testing them, were fixed in PR #49 (see Completed work).
+These items come from a source review of `master` on 2026-12-04 and from runtime testing of PR #49. Items marked **Verify** depend on Foundry V14 behavior that must be confirmed in a test world before changing code. Four defects from the review, plus two V14 Active Effect issues found while testing them, were fixed in PR #49, and the two **Verify** items for limited sheets and custom macros were confirmed and fixed in PR #52 (see Completed work).
 
 ### "Now (Game Time)" Effect Start Creates a 1-Second Duration
 
@@ -141,29 +141,6 @@ Planned scope:
 
 - Calculate weight for every client, because derived data must be the same everywhere.
 - Confirm that observer sheets and any cross-client combat calculations show the owner's values.
-
-### Limited-Permission Sheet Template Selection
-
-**Status:** Verify — `module/actor/actor-sheet-v2.js` `_renderHTML()` overrides (around lines 740, 760 and 780).
-
-The template is chosen by changing the shared static `this.constructor.PARTS`. This affects every open sheet of that class, and V14 may have already read the part configuration before `_renderHTML()` runs. A limited-permission player might be shown the full sheet, at least on first open.
-
-Planned scope:
-
-- Choose the template in `_configureRenderParts()` without changing the static `PARTS`.
-- Test limited, observer and owner permissions with several sheets open.
-
-### Custom Macro Creation Uses the `temporary` Option
-
-**Status:** Verify — `module/actor/actor.js` `runCustomMacro()` (around line 1260); `module/item/item.js` `runCustomMacro()` (around line 279).
-
-`Macro.create(..., { temporary: true })` is a legacy option; the current form is `new Macro(data)`. The Actor version's error message also reads `actorData.system.macros`, which would throw.
-
-Planned scope:
-
-- Construct an in-memory `Macro` instead.
-- Fix the error-message property path.
-- Test Actor and Item custom macros, including ones that use `await`.
 
 ### Cross-Scene Token Lookups in Combat Actions
 
@@ -403,6 +380,12 @@ The following items are recorded as completed based on historical acceptance and
   - HM3 effect paths call `ActiveEffect.applyChange` instead of the deprecated `ActiveEffect#apply` (removed in V16);
   - the Effects tab labels V14 string change types instead of showing "custom".
   - The review's concern that change priority would become `NaN` without `mode` did not reproduce: V14 fills in `priority` (20 for Add) on new changes. `module/damage-v14.js` `rollData.data.items` was confirmed valid.
+- **Limited-permission sheets and in-memory custom macros** — fixed in PR #52 and runtime accepted on commit `e2b80a5` in Foundry 14.363 (2026-12-04):
+  - character, creature and container sheets choose their limited template in `_configureRenderParts()` on every render, using a per-class `LIMITED_TEMPLATE`, instead of changing the shared static `PARTS` in `_renderHTML()`. V14 copies `PARTS` before `_renderHTML()` runs, so the old code applied each change one render late and could show a Limited player the full sheet;
+  - Actor and Item `runCustomMacro()` build the Macro in memory with `new CONFIG.Macro.documentClass(data)`. V14's `Macro.create()` ignores `{temporary: true}`, so each custom-macro roll had saved a world Macro and failed for players without the "Modify Script Macros and Execute Script Region Behaviors" permission. The Actor error message's property path was also fixed;
+  - tested with Limited, Observer and Owner permissions on characters, creatures and containers; Actor and Item Macro tabs as GM and as a player without script-macro permission; and a Macro tab that throws at runtime, which shows HM3's error notification while the roll still posts.
+  - Worlds that used custom Macro-tab rolls on V14 before this fix may contain leftover Macros named `<Name> skill macro` or `<Name> character macro`; GMs can delete them from the Macros sidebar.
+  - Hotbar drags create one HM3 Macro per user, because a player cannot see the GM's private Macro and so cannot reuse it. This is expected behavior, not a defect.
 - **GitHub Actions runtime versions** — PR #32 moved every workflow to `actions/checkout` v7, `actions/setup-node` v7, `actions/upload-artifact` v7 and `actions/github-script` v9, which run on Node 24. This removes GitHub's Node 20 deprecation warning. Read-only default and least-privilege workflow permissions are unchanged, and the project Node version (22) is separate from the action runtime. The RC artifact cleanup workflow, the only one not exercised by #32's checks, was verified by a manual dry run on 2026-12-04 (14 artifacts examined, none eligible, none deleted). Dependabot continues to propose future action majors.
 
 ## Remaining release engineering
