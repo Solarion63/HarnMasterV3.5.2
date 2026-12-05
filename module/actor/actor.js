@@ -2,6 +2,7 @@ import { HM3 } from '../config.js';
 import { DiceHM3 } from '../dice-hm3.js';
 import * as macros from '../macros.js';
 import * as utility from '../utility.js';
+import { calcCarriedGearWeight } from './actor-derived-rules.js';
 
 /**
  * Extend the base Actor by defining a custom roll data structure which is ideal for the Simple system.
@@ -479,51 +480,16 @@ export class HarnMasterActor extends Actor {
     }
 
     /**
-     * Calculate the total weight of all gear carried
+     * Calculate the total weight of all gear carried.
+     *
+     * This runs for every client, not only owners: total weight feeds
+     * encumbrance, penalties and skill levels, which must match everywhere.
      */
     calcTotalGearWeight() {
-        const actorItems = this.items;
-        const actorData = this.system;
-
-        // If not the owner of this actor, then this method is useless
-        if (!this.isOwner) return;
-
         // check to ensure items are available
-        if (!actorItems) return;
+        if (!this.items) return;
 
-        // Find all containergear, and track whether container is carried or not
-        const containerCarried = {};
-        actorItems.forEach(it => {
-            if (it.type === 'containergear') {
-                containerCarried[it.id] = it.system.isCarried;
-            }
-        });
-
-        let totalWeight = 0;
-        actorItems.forEach(it => {
-            const itemData = it.system;
-            if (it.type.endsWith('gear')) {
-                // If gear is on-person, then check the carried flag to determine
-                // whether the gear is carried. Otherwise, it must be in a container,
-                // so check whether the container is carried.
-                if (itemData.container === 'on-person') {
-                    if (itemData.isCarried) {
-                        totalWeight += itemData.weight * itemData.quantity;
-                    }
-                } else {
-                    if (containerCarried[itemData.container]) {
-                        totalWeight += itemData.weight * itemData.quantity;
-                    }
-                }
-            }
-        });
-
-        // Normalize weight to two decimal points
-        totalWeight = Math.round((totalWeight + Number.EPSILON) * 100) / 100;
-
-        actorData.totalWeight = totalWeight;
-
-        return;
+        this.system.totalWeight = calcCarriedGearWeight(this.items);
     }
 
     /**

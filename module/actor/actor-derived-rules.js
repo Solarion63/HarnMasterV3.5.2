@@ -71,3 +71,36 @@ export function repairUninitializedConditionEndurance(actor) {
 
     return true;
 }
+
+/**
+ * Total the weight of all gear an Actor is carrying.
+ *
+ * Gear kept on the person counts when its own carried flag is set. Gear in a
+ * container counts when that container is carried; gear whose container
+ * cannot be found does not count. This is derived data, so it depends only on
+ * the Actor's items and must give the same result on every client, whatever
+ * the current user's permission on the Actor.
+ *
+ * @param {Iterable<object>} items Item-like objects with type and system data.
+ * @returns {number} Total carried weight, rounded to two decimal places.
+ */
+export function calcCarriedGearWeight(items) {
+    const itemList = Array.from(items ?? []);
+
+    const containerCarried = {};
+    for (const item of itemList) {
+        if (item?.type === "containergear") containerCarried[item.id] = item.system?.isCarried;
+    }
+
+    let totalWeight = 0;
+    for (const item of itemList) {
+        if (!String(item?.type ?? "").endsWith("gear")) continue;
+        const itemData = item.system ?? {};
+        const carried = itemData.container === "on-person"
+            ? itemData.isCarried
+            : containerCarried[itemData.container];
+        if (carried) totalWeight += itemData.weight * itemData.quantity;
+    }
+
+    return Math.round((totalWeight + Number.EPSILON) * 100) / 100;
+}
