@@ -104,19 +104,7 @@ Planned scope:
 
 ## Correctness Defects
 
-These items come from a source review of `master` on 2026-12-04 and from runtime testing of PR #49. Items marked **Verify** depend on Foundry V14 behavior that must be confirmed in a test world before changing code. Four defects from the review, plus two V14 Active Effect issues found while testing them, were fixed in PR #49, and the two **Verify** items for limited sheets and custom macros were confirmed and fixed in PR #52. Non-owner encumbrance was fixed in PR #54, and cross-scene token lookups in PR #57 (see Completed work).
-
-### "Now (Game Time)" Effect Start Creates a 1-Second Duration
-
-**Status:** Open — `module/effect.js` `onManageActiveEffect()` `create` action (around lines 59–66). Found during PR #49 runtime testing.
-
-Choosing "Now (game time)" when adding an Active Effect sets `duration.value = 1` with units `seconds`. The "Now (combat)" option likewise sets a 1-round duration. Because HM3 sets `CONFIG.ActiveEffect.expiryAction = "delete"`, an effect left at that placeholder is deleted the next time game time advances, often before the user notices the Remaining column shows "1 sec".
-
-Planned scope:
-
-- Decide whether the start options should record only the start time and leave the duration empty, or prompt for a duration.
-- If a placeholder duration is kept, make it obvious in the dialog and on the sheet that the duration must be set.
-- Confirm combat-start effects still expire correctly when a duration is set.
+These items come from a source review of `master` on 2026-12-04 and from runtime testing of PR #49. Items marked **Verify** depend on Foundry V14 behavior that must be confirmed in a test world before changing code. Four defects from the review, plus two V14 Active Effect issues found while testing them, were fixed in PR #49, and the two **Verify** items for limited sheets and custom macros were confirmed and fixed in PR #52. Non-owner encumbrance was fixed in PR #54, cross-scene token lookups in PR #57, and the "Now" effect start duration in PR #59 (see Completed work).
 
 ### HM3 Active Effect Configuration Sheet Is Ignored in V14
 
@@ -268,7 +256,7 @@ Planned scope:
 
 ### Regression Tests for Review Findings
 
-**Status:** Partly done — PR #49 added `scripts/test-utility-rules.mjs`, covering `getAssocSkill()`, sunsign matching in `calcSkillBase()` and `aeChanges()` labels for all V14 change types. It runs in CI as the "Run utility rules regression tests" step of `.github/workflows/validate.yml`. PR #54 added `scripts/test-gear-weight.mjs` for carried gear weight, run as the "Run gear weight regression tests" step. PR #57 added `scripts/test-token-lookup.mjs` for scene-independent token lookups and weapon-break resolution, run as the "Run token lookup regression tests" step.
+**Status:** Partly done — PR #49 added `scripts/test-utility-rules.mjs`, covering `getAssocSkill()`, sunsign matching in `calcSkillBase()` and `aeChanges()` labels for all V14 change types. It runs in CI as the "Run utility rules regression tests" step of `.github/workflows/validate.yml`. PR #54 added `scripts/test-gear-weight.mjs` for carried gear weight, run as the "Run gear weight regression tests" step. PR #57 added `scripts/test-token-lookup.mjs` for scene-independent token lookups and weapon-break resolution, run as the "Run token lookup regression tests" step. PR #59 added `scripts/test-effect-start.mjs` for new-effect start data, run as the "Run effect start regression tests" step.
 
 Planned scope:
 
@@ -371,6 +359,11 @@ The following items are recorded as completed based on historical acceptance and
   - initiative uses `combatant.actor`, which V14 resolves on the combatant's own scene, and the legacy `injury` action checks its token before use;
   - DTA and starting new attacks still need the tokens on the viewed scene, because they measure range on the canvas; DTA now tells the user which scene to view;
   - runtime testing found that weapon-break checks were resolved by the Block result's author, so a player blocking a GM's attack failed with "lacks permission to update Item" when the attacker's weapon broke, even on a single scene. The check now resolves on the active GM's client, falls back to the author with an ownership check when no GM is logged in, and skips Block results older than five minutes when the chat log re-renders. The no-GM fallback was not runtime tested, as combat without a GM is out of scope.
+- **"Now" Active Effect starts no longer create a 1-unit duration** — fixed in PR #59 and runtime accepted on commit `b5b1ffc` in Foundry 14.363 (2026-12-04):
+  - "Now (Game Time)" and "Now (Current Combat Round)" had given new effects a 1-second or 1-round placeholder duration, and HM3's delete-on-expiry setting removed them as soon as time or the combat advanced;
+  - as decided by the maintainer, both options now record only the start and leave the duration empty, with seconds or rounds preselected. Foundry treats the effect as indefinite until a duration is set, which then counts from the recorded start;
+  - the creation data is built by `newEffectData()` in `module/effect-rules.js` and covered by `scripts/test-effect-start.mjs` in CI;
+  - tested with game-time and combat starts, with and without a later duration, and with "Unspecified".
 - **GitHub Actions runtime versions** — PR #32 moved every workflow to `actions/checkout` v7, `actions/setup-node` v7, `actions/upload-artifact` v7 and `actions/github-script` v9, which run on Node 24. This removes GitHub's Node 20 deprecation warning. Read-only default and least-privilege workflow permissions are unchanged, and the project Node version (22) is separate from the action runtime. The RC artifact cleanup workflow, the only one not exercised by #32's checks, was verified by a manual dry run on 2026-12-04 (14 artifacts examined, none eligible, none deleted). Dependabot continues to propose future action majors.
 
 ## Remaining release engineering
