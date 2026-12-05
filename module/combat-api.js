@@ -2,6 +2,7 @@ import { getItem } from "./item-lookup.js";
 import { performAutomatedAttack } from "./combat-attack-v14.js";
 import { performDefense } from "./combat-defense-v14.js";
 import { performCounterstrike } from "./combat-counterstrike-v14.js";
+import { resolveToken } from "./token-lookup.js";
 
 function canvasToken(token) {
   if (!token) return null;
@@ -59,14 +60,14 @@ function singleTarget(combatant) {
 }
 
 function tokenPair(atkTokenId, defTokenId) {
-  const attacker = canvas.tokens.get(atkTokenId);
-  const defender = canvas.tokens.get(defTokenId);
+  const attacker = resolveToken(atkTokenId);
+  const defender = resolveToken(defTokenId);
   if (!attacker) {
-    ui.notifications.warn(`Attacker token ${atkTokenId} could not be found on the active scene.`);
+    ui.notifications.warn(`Attacker token ${atkTokenId} could not be found in any scene.`);
     return null;
   }
   if (!defender) {
-    ui.notifications.warn(`Defender token ${defTokenId} could not be found on the active scene.`);
+    ui.notifications.warn(`Defender token ${defTokenId} could not be found in any scene.`);
     return null;
   }
   return { attacker, defender };

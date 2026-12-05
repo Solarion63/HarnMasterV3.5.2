@@ -3,6 +3,7 @@ import { DiceHM3 } from '../dice-hm3.js';
 import * as macros from '../macros.js';
 import * as utility from '../utility.js';
 import { calcCarriedGearWeight } from './actor-derived-rules.js';
+import { resolveToken, sceneIdForChatElement } from '../token-lookup.js';
 
 /**
  * Extend the base Actor by defining a custom roll data structure which is ideal for the Simple system.
@@ -855,9 +856,11 @@ export class HarnMasterActor extends Actor {
                 return null;
             }
         }
+        // Tokens may be on a scene other than the one this client is viewing.
+        const sceneId = sceneIdForChatElement(button);
         let token = null;
         if (button.dataset.tokenId) {
-            token = canvas.tokens.get(button.dataset.tokenId);
+            token = resolveToken(button.dataset.tokenId, { sceneId });
             if (!token) {
                 console.warn(`HM3 | Action=${action}; Cannot find token ${button.dataset.tokenId}`);
                 button.disabled = false;
@@ -871,7 +874,7 @@ export class HarnMasterActor extends Actor {
 
         let atkToken = null;
         if (button.dataset.atkTokenId) {
-            atkToken = canvas.tokens.get(button.dataset.atkTokenId);
+            atkToken = resolveToken(button.dataset.atkTokenId, { sceneId });
             if (!atkToken) {
                 console.warn(`HM3 | Action=${action}; Cannot find attack token ${button.dataset.atkTokenId}`)
                 button.disabled = false;
@@ -881,7 +884,7 @@ export class HarnMasterActor extends Actor {
 
         let defToken = null;
         if (button.dataset.defTokenId) {
-            defToken = canvas.tokens.get(button.dataset.defTokenId);
+            defToken = resolveToken(button.dataset.defTokenId, { sceneId });
             if (!defToken) {
                 console.warn(`HM3 | Action=${action}; Cannot find defense token ${button.dataset.defTokenId}`)
                 button.disabled = false;
@@ -890,6 +893,12 @@ export class HarnMasterActor extends Actor {
         }
         switch (action) {
             case 'injury':
+                if (!token?.actor) {
+                    console.warn(`HM3 | Action=${action}; no token is recorded for this injury`);
+                    ui.notifications.warn('The token for this injury could not be found.');
+                    button.disabled = false;
+                    return null;
+                }
                 macros.injuryRoll(token.actor, {
                     items: token.actor.items,
                     name: token.name,

@@ -5,6 +5,7 @@ import {
   shockRoll
 } from "./shock-workflow-v14.js";
 import { ShockService } from "./shock-service.js";
+import { resolveToken, sceneIdForChatElement } from "./token-lookup.js";
 
 function rootsFromRender(html) {
   if (!html) return [];
@@ -25,9 +26,9 @@ function resolveActor(button) {
   }
 
   if (button.dataset.tokenId) {
-    const token = canvas.tokens.get(button.dataset.tokenId);
+    const token = resolveToken(button.dataset.tokenId, { sceneId: sceneIdForChatElement(button) });
     if (!token) {
-      ui.notifications.warn("The token for this combat consequence could not be found on the active scene.");
+      ui.notifications.warn("The token for this combat consequence could not be found in any scene.");
       return null;
     }
     return token.actor;

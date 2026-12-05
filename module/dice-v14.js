@@ -1,6 +1,7 @@
 import { DiceHM3 } from "./dice-hm3.js";
 import * as utility from "./utility.js";
 import { classifyTestRoll } from "./dice-rules.js";
+import { resolveSpeakerActor, resolveTokenActor } from "./token-lookup.js";
 
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
@@ -20,11 +21,9 @@ function currentMessageMode() {
 }
 
 function actorForRoll(rollData, speaker) {
-  if (rollData.token) return canvas.tokens.get(rollData.token)?.actor ?? null;
+  if (rollData.token) return resolveTokenActor(rollData.token, { sceneId: speaker?.scene }) ?? null;
   if (rollData.actor) return game.actors.get(rollData.actor) ?? null;
-  if (speaker?.token) return canvas.tokens.get(speaker.token)?.actor ?? null;
-  if (speaker?.actor) return game.actors.get(speaker.actor) ?? null;
-  return null;
+  return resolveSpeakerActor(speaker);
 }
 
 async function createRollMessage({ speaker, content, roll }) {

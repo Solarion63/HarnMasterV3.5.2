@@ -233,9 +233,11 @@ Hooks.once("ready", async function () {
 Hooks.on("preCreateCombatant", combatant => {
     if (combatant.initiative != null) return;
 
-    const token = canvas.tokens.get(combatant.tokenId);
-    if (token?.actor) {
-        combatant.updateSource({ initiative: token.actor.system.initiative });
+    // combatant.actor resolves the token's Actor on the combatant's own scene,
+    // which need not be the scene this client is viewing.
+    const actor = combatant.actor;
+    if (actor) {
+        combatant.updateSource({ initiative: actor.system.initiative });
     }
 });
 

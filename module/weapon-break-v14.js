@@ -1,3 +1,4 @@
+import { resolveToken, tokenDocument } from "./token-lookup.js";
 const { renderTemplate } = foundry.applications.handlebars;
 
 const processingMessages = new Set();
@@ -18,6 +19,12 @@ function findWeapon(actor, name) {
 }
 
 async function unequipBrokenWeapon(weapon) {
+  // Without an active GM, the card author resolves the check and may not own
+  // the other combatant's weapon; report it instead of failing the update.
+  if (!weapon.isOwner) {
+    ui.notifications.warn(`${weapon.name} broke, but you do not own it; a GM must unequip it.`);
+    return false;
+  }
   await weapon.update({ "system.isEquipped": false });
   const unequipped = weapon.system.isEquipped === false;
   if (!unequipped) {
@@ -40,7 +47,7 @@ async function createBreakCard({ token, weapon, roll, broke, unequipped, title }
   const content = await renderTemplate("systems/hm3/templates/chat/weapon-break-card.html", data);
   await ChatMessage.create({
     user: game.user.id,
-    speaker: ChatMessage.getSpeaker({ token: token.document }),
+    speaker: ChatMessage.getSpeaker({ token: tokenDocument(token) }),
     content: content.trim(),
     style: CONST.CHAT_MESSAGE_STYLES.ROLL,
     sound: CONFIG.sounds.dice,
@@ -49,10 +56,11 @@ async function createBreakCard({ token, weapon, roll, broke, unequipped, title }
 }
 
 async function resolveWeaponBreak(message, card) {
-  const attacker = canvas.tokens.get(card.dataset.atkTokenId);
-  const defender = canvas.tokens.get(card.dataset.defTokenId);
+  const sceneId = message.speaker?.scene ?? null;
+  const attacker = resolveToken(card.dataset.atkTokenId, { sceneId });
+  const defender = resolveToken(card.dataset.defTokenId, { sceneId });
   if (!attacker || !defender) {
-    throw new Error("HM3 | Weapon-break tokens could not be resolved on the active scene.");
+    throw new Error("HM3 | Weapon-break tokens could not be resolved in any scene.");
   }
 
   const attackWeapon = findWeapon(attacker.actor, card.dataset.attackWeapon);
@@ -106,9 +114,24 @@ async function resolveWeaponBreak(message, card) {
   });
 }
 
+/**
+ * One client resolves each check. The active GM can unequip either combatant's
+ * weapon and flag any message, so it resolves when present; otherwise the
+ * author of the Block result does.
+ */
+function isWeaponBreakResolver(message) {
+  const activeGM = game.users.activeGM;
+  if (activeGM) return activeGM.isSelf;
+  return message.author?.id === game.user.id;
+}
+
+// Chat logs re-render on load; do not resolve old, unresolved Block results then.
+const RESOLVE_WINDOW_MS = 5 * 60 * 1000;
+
 function shouldResolve(message, card) {
   if (!game.settings.get("hm3", "weaponDamage")) return false;
-  if (message.author?.id !== game.user.id) return false;
+  if (!isWeaponBreakResolver(message)) return false;
+  if (Date.now() - (Number(message.timestamp) || 0) > RESOLVE_WINDOW_MS) return false;
   if (message.getFlag("hm3", "weaponBreakResolved")) return false;
   if (!card.dataset.defense?.startsWith("Block w/ ")) return false;
   return card.dataset.resultDesc === "Attack blocked.";

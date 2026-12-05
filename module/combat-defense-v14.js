@@ -1,6 +1,7 @@
 import { DiceHM3 } from "./dice-hm3.js";
 import { CombatAudio } from "./combat-audio.js";
 import { meleeCombatResult, missileCombatResult } from "./combat-rules.js";
+import { resolveCardToken, tokenDocument } from "./token-lookup.js";
 
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
@@ -13,12 +14,6 @@ function rootsFromRender(html) {
     return Array.from(html).filter(root => root?.querySelectorAll);
   }
   return html.querySelectorAll ? [html] : [];
-}
-
-function tokenFromId(id, role) {
-  const token = id ? canvas.tokens.get(id) : null;
-  if (!token) ui.notifications.warn(`${role} token could not be found on the active scene.`);
-  return token;
 }
 
 function activeDieValues(roll) {
@@ -113,7 +108,7 @@ async function createResultCard({
   const content = await renderTemplate("systems/hm3/templates/chat/attack-result-card.html", chatData);
   const messageData = {
     user: game.user.id,
-    speaker: ChatMessage.getSpeaker({ token: attacker.document }),
+    speaker: ChatMessage.getSpeaker({ token: tokenDocument(attacker) }),
     content: content.trim(),
     style: attackHit ? CONST.CHAT_MESSAGE_STYLES.ROLL : CONST.CHAT_MESSAGE_STYLES.OTHER
   };
@@ -235,8 +230,8 @@ async function performBlock(button, attacker, defender, attackRoll) {
 }
 
 export async function performDefense(button, defense) {
-  const attacker = tokenFromId(button.dataset.atkTokenId, "Attacker");
-  const defender = tokenFromId(button.dataset.defTokenId, "Defender");
+  const attacker = resolveCardToken(button.dataset.atkTokenId, "Attacker", button);
+  const defender = resolveCardToken(button.dataset.defTokenId, "Defender", button);
   if (!attacker || !defender) return null;
   if (!defender.isOwner) {
     ui.notifications.warn(`You do not have permissions to perform this operation on ${defender.name}.`);
