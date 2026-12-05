@@ -58,6 +58,30 @@ export class HarnMasterActorSheetV2 extends HandlebarsApplicationMixin(ActorShee
 
   static INITIAL_TAB = "facade";
 
+  /**
+   * Template rendered in place of PARTS.main for users with only Limited
+   * permission. Subclasses set this; null keeps the full template.
+   * @type {string|null}
+   */
+  static LIMITED_TEMPLATE = null;
+
+  /**
+   * Choose the template for this render without changing the shared static
+   * PARTS. Foundry V14 copies the part configuration here, before context
+   * preparation and HTML rendering, so a later change would apply one render
+   * late and could show a Limited user the full sheet.
+   *
+   * @override
+   */
+  _configureRenderParts(options) {
+    const parts = super._configureRenderParts(options);
+    const limitedTemplate = this.constructor.LIMITED_TEMPLATE;
+    if (limitedTemplate && parts.main && !game.user.isGM && this.actor.limited) {
+      parts.main.template = limitedTemplate;
+    }
+    return parts;
+  }
+
   /** @override */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
@@ -736,12 +760,7 @@ export class HarnMasterCharacterSheetV2 extends HarnMasterActorSheetV2 {
     }
   };
 
-  async _renderHTML(context, options) {
-    this.constructor.PARTS.main.template = (!game.user.isGM && this.actor.limited)
-      ? "systems/hm3/templates/actor/character-limited.html"
-      : "systems/hm3/templates/actor/character-sheet.html";
-    return super._renderHTML(context, options);
-  }
+  static LIMITED_TEMPLATE = "systems/hm3/templates/actor/character-limited.html";
 }
 
 export class HarnMasterCreatureSheetV2 extends HarnMasterActorSheetV2 {
@@ -756,12 +775,7 @@ export class HarnMasterCreatureSheetV2 extends HarnMasterActorSheetV2 {
     }
   };
 
-  async _renderHTML(context, options) {
-    this.constructor.PARTS.main.template = (!game.user.isGM && this.actor.limited)
-      ? "systems/hm3/templates/actor/creature-limited.html"
-      : "systems/hm3/templates/actor/creature-sheet.html";
-    return super._renderHTML(context, options);
-  }
+  static LIMITED_TEMPLATE = "systems/hm3/templates/actor/creature-limited.html";
 }
 
 export class HarnMasterContainerSheetV2 extends HarnMasterActorSheetV2 {
@@ -776,10 +790,5 @@ export class HarnMasterContainerSheetV2 extends HarnMasterActorSheetV2 {
     }
   };
 
-  async _renderHTML(context, options) {
-    this.constructor.PARTS.main.template = (!game.user.isGM && this.actor.limited)
-      ? "systems/hm3/templates/actor/container-limited.html"
-      : "systems/hm3/templates/actor/container-sheet.html";
-    return super._renderHTML(context, options);
-  }
+  static LIMITED_TEMPLATE = "systems/hm3/templates/actor/container-limited.html";
 }

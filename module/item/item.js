@@ -277,14 +277,19 @@ export class HarnMasterItem extends Item {
 
         if (!this.system.macros.command) return null;
 
-        const macro = await Macro.create({
-            name: `${this.name} ${this.type} macro`,
-            type: this.system.macros.type,
-            scope: 'global',
-            command: this.system.macros.command
-        }, {temporary: true});
-        if (!macro) {
-            console.error(`HM3 | Failure initializing macro '${this.name} ${this.type} macro', type=${this.system.macros.type}, command='${this.system.macros.command}'`);
+        // Build an in-memory Macro only. Foundry V14 ignores the legacy
+        // {temporary: true} create option, so Macro.create() would save a new
+        // world Macro on every roll (and fail for users who cannot create Macros).
+        let macro;
+        try {
+            macro = new CONFIG.Macro.documentClass({
+                name: `${this.name} ${this.type} macro`,
+                type: this.system.macros.type,
+                scope: 'global',
+                command: this.system.macros.command
+            });
+        } catch (error) {
+            console.error(`HM3 | Failure initializing macro '${this.name} ${this.type} macro', type=${this.system.macros.type}, command='${this.system.macros.command}'`, error);
             return null;
         }
 

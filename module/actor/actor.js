@@ -1253,14 +1253,19 @@ export class HarnMasterActor extends Actor {
 
         if (!actorData.macros.command) return null;
 
-        const macro = await Macro.create({
-            name: `${this.name} ${this.type} macro`,
-            type: actorData.macros.type,
-            scope: 'global',
-            command: actorData.macros.command
-        }, { temporary: true });
-        if (!macro) {
-            console.error(`HM3 | Failure initializing macro '${this.name} ${this.type} macro', type=${actorData.system.macros.type}, command='${actorData.system.macros.command}'`);
+        // Build an in-memory Macro only. Foundry V14 ignores the legacy
+        // {temporary: true} create option, so Macro.create() would save a new
+        // world Macro on every roll (and fail for users who cannot create Macros).
+        let macro;
+        try {
+            macro = new CONFIG.Macro.documentClass({
+                name: `${this.name} ${this.type} macro`,
+                type: actorData.macros.type,
+                scope: 'global',
+                command: actorData.macros.command
+            });
+        } catch (error) {
+            console.error(`HM3 | Failure initializing macro '${this.name} ${this.type} macro', type=${actorData.macros.type}, command='${actorData.macros.command}'`, error);
             return null;
         }
 
