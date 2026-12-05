@@ -104,7 +104,7 @@ Planned scope:
 
 ## Correctness Defects
 
-These items come from a source review of `master` on 2026-12-04 and from runtime testing of PR #49. Items marked **Verify** depend on Foundry V14 behavior that must be confirmed in a test world before changing code. Four defects from the review, plus two V14 Active Effect issues found while testing them, were fixed in PR #49, and the two **Verify** items for limited sheets and custom macros were confirmed and fixed in PR #52. Non-owner encumbrance was fixed in PR #54 (see Completed work).
+These items come from a source review of `master` on 2026-12-04 and from runtime testing of PR #49. Items marked **Verify** depend on Foundry V14 behavior that must be confirmed in a test world before changing code. Four defects from the review, plus two V14 Active Effect issues found while testing them, were fixed in PR #49, and the two **Verify** items for limited sheets and custom macros were confirmed and fixed in PR #52. Non-owner encumbrance was fixed in PR #54, and cross-scene token lookups in PR #57 (see Completed work).
 
 ### "Now (Game Time)" Effect Start Creates a 1-Second Duration
 
@@ -130,19 +130,6 @@ Planned scope:
 - Use V14 string change types instead of `mode` in any HM3 template.
 - Document the `<item name>:<value>` format for Skill EML, Weapon Attack ML and Weapon Defense ML on the sheet. Missile weapon items are named after the missile with the skill in parentheses, for example `Arrow (Longbow)`.
 - Coordinate with UI2 implementation.
-
-### Cross-Scene Token Lookups in Combat Actions
-
-**Status:** Open — `canvas.tokens.get(id)` in `module/hm3.js` `preCreateCombatant` (around line 236), the `tokenFromId` helpers in the combat modules, `module/combat-api.js`, and `HarnMasterActor._onChatCardAction()`.
-
-`canvas.tokens.get()` only searches the scene the client is viewing. A player viewing a different scene cannot use Dodge, Block, Ignore or Counterstrike buttons, and initiative is not filled in when a combatant is added from another scene. The `injury` chat action also uses `token.actor` without checking that the token exists.
-
-Planned scope:
-
-- Store token UUIDs on chat cards and resolve them with `fromUuid` / `fromUuidSync`.
-- Use `combatant.actor` for initiative.
-- Keep the current ID attributes long enough that existing chat cards still work.
-- Add the missing null check to the `injury` action.
 
 ## Performance and Efficiency
 
@@ -281,7 +268,7 @@ Planned scope:
 
 ### Regression Tests for Review Findings
 
-**Status:** Partly done — PR #49 added `scripts/test-utility-rules.mjs`, covering `getAssocSkill()`, sunsign matching in `calcSkillBase()` and `aeChanges()` labels for all V14 change types. It runs in CI as the "Run utility rules regression tests" step of `.github/workflows/validate.yml`. PR #54 added `scripts/test-gear-weight.mjs` for carried gear weight, run as the "Run gear weight regression tests" step.
+**Status:** Partly done — PR #49 added `scripts/test-utility-rules.mjs`, covering `getAssocSkill()`, sunsign matching in `calcSkillBase()` and `aeChanges()` labels for all V14 change types. It runs in CI as the "Run utility rules regression tests" step of `.github/workflows/validate.yml`. PR #54 added `scripts/test-gear-weight.mjs` for carried gear weight, run as the "Run gear weight regression tests" step. PR #57 added `scripts/test-token-lookup.mjs` for scene-independent token lookups and weapon-break resolution, run as the "Run token lookup regression tests" step.
 
 Planned scope:
 
@@ -353,7 +340,7 @@ The following items are recorded as completed based on historical acceptance and
 - **Creature anatomy and natural armor templates** — PRs #39–40; documented and accepted in the stable baseline.
 - **Stable V14 release and distribution** — PR #41; v2.0.0 published.
 - **Maintainer attribution and release maintenance** — PR #42; v2.0.1 published and runtime accepted; historical attribution clarified in README without changing manifest ordering.
-- **Compendium rebuild validation and RC artifact retention** — PRs #31 and #33; configuration implemented; actual eligible artifact deletion remains a separate verification task.
+- **Compendium rebuild validation and RC artifact retention** — PRs #31 and #33; configuration implemented; actual eligible artifact deletion remains a separate verification task. PR #56 removed the cleanup workflow's PR-close (`pull_request_target`) trigger, which GitHub blocks by default in public repositories from 2026-12-02 and which had made every PR-close run end in `startup_failure`. The weekly schedule and manual dispatch are unchanged; see `docs/ACTIONS-ARTIFACT-RETENTION.md`.
 - **Historical walkthrough and README refresh** — merged documentation work; current UI screenshots remain a future distribution-readiness task.
 
 - **Condition Skill with ML 0 Collapses Endurance and Physical Abilities** — fixed in PR #14; ML 0 Condition no longer replaces valid ability-derived Endurance.
@@ -379,6 +366,11 @@ The following items are recorded as completed based on historical acceptance and
   - `calcTotalGearWeight()` returned early for users who did not own the Actor, after `prepareBaseData()` had reset total weight to 0. Observers saw zero weight and encumbrance, a lower physical penalty and higher skill levels than the owner and GM, and container actors showed an empty capacity bar;
   - the total is now calculated on every client by the pure helper `calcCarriedGearWeight()` in `module/actor/actor-derived-rules.js`, with unchanged rules, and covered by `scripts/test-gear-weight.mjs` in CI;
   - tested with GM, owner and Observer clients for a character with carried gear and a container, including toggling the container's carried flag, and for a container actor's capacity bar.
+- **Cross-scene token lookups in combat actions** — fixed in PR #57 and runtime accepted on commit `4ee1146` in Foundry 14.363 (2026-12-04):
+  - chat-card buttons looked tokens up with `canvas.tokens.get()`, which only searches the viewed scene. The new `module/token-lookup.js` returns the canvas token when it is on the viewed scene and otherwise the TokenDocument from the chat message's scene, the combat's scene or any scene. Dodge, Block, Ignore, Counterstrike, injury, fumble, stumble, shock, weapon break, the macro-API resume functions and speaker actor lookups now work from any scene. Card templates are unchanged, so existing chat cards still work;
+  - initiative uses `combatant.actor`, which V14 resolves on the combatant's own scene, and the legacy `injury` action checks its token before use;
+  - DTA and starting new attacks still need the tokens on the viewed scene, because they measure range on the canvas; DTA now tells the user which scene to view;
+  - runtime testing found that weapon-break checks were resolved by the Block result's author, so a player blocking a GM's attack failed with "lacks permission to update Item" when the attacker's weapon broke, even on a single scene. The check now resolves on the active GM's client, falls back to the author with an ownership check when no GM is logged in, and skips Block results older than five minutes when the chat log re-renders. The no-GM fallback was not runtime tested, as combat without a GM is out of scope.
 - **GitHub Actions runtime versions** — PR #32 moved every workflow to `actions/checkout` v7, `actions/setup-node` v7, `actions/upload-artifact` v7 and `actions/github-script` v9, which run on Node 24. This removes GitHub's Node 20 deprecation warning. Read-only default and least-privilege workflow permissions are unchanged, and the project Node version (22) is separate from the action runtime. The RC artifact cleanup workflow, the only one not exercised by #32's checks, was verified by a manual dry run on 2026-12-04 (14 artifacts examined, none eligible, none deleted). Dependabot continues to propose future action majors.
 
 ## Remaining release engineering
