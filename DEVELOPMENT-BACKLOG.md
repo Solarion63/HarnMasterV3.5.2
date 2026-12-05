@@ -104,7 +104,7 @@ Planned scope:
 
 ## Correctness Defects
 
-These items come from a source review of `master` on 2026-12-04 and from runtime testing of PR #49. Items marked **Verify** depend on Foundry V14 behavior that must be confirmed in a test world before changing code. Four defects from the review, plus two V14 Active Effect issues found while testing them, were fixed in PR #49, and the two **Verify** items for limited sheets and custom macros were confirmed and fixed in PR #52 (see Completed work).
+These items come from a source review of `master` on 2026-12-04 and from runtime testing of PR #49. Items marked **Verify** depend on Foundry V14 behavior that must be confirmed in a test world before changing code. Four defects from the review, plus two V14 Active Effect issues found while testing them, were fixed in PR #49, and the two **Verify** items for limited sheets and custom macros were confirmed and fixed in PR #52. Non-owner encumbrance was fixed in PR #54 (see Completed work).
 
 ### "Now (Game Time)" Effect Start Creates a 1-Second Duration
 
@@ -130,17 +130,6 @@ Planned scope:
 - Use V14 string change types instead of `mode` in any HM3 template.
 - Document the `<item name>:<value>` format for Skill EML, Weapon Attack ML and Weapon Defense ML on the sheet. Missile weapon items are named after the missile with the skill in parentheses, for example `Arrow (Longbow)`.
 - Coordinate with UI2 implementation.
-
-### Encumbrance Differs on Non-Owner Clients
-
-**Status:** Open — `module/actor/actor.js` `calcTotalGearWeight()` (around line 489).
-
-The method returns early when the current user does not own the Actor. Observers and other players therefore see zero total weight and encumbrance, with a lower physical penalty and higher skill levels than the owner and GM see.
-
-Planned scope:
-
-- Calculate weight for every client, because derived data must be the same everywhere.
-- Confirm that observer sheets and any cross-client combat calculations show the owner's values.
 
 ### Cross-Scene Token Lookups in Combat Actions
 
@@ -292,7 +281,7 @@ Planned scope:
 
 ### Regression Tests for Review Findings
 
-**Status:** Partly done — PR #49 added `scripts/test-utility-rules.mjs`, covering `getAssocSkill()`, sunsign matching in `calcSkillBase()` and `aeChanges()` labels for all V14 change types. It runs in CI as the "Run utility rules regression tests" step of `.github/workflows/validate.yml`.
+**Status:** Partly done — PR #49 added `scripts/test-utility-rules.mjs`, covering `getAssocSkill()`, sunsign matching in `calcSkillBase()` and `aeChanges()` labels for all V14 change types. It runs in CI as the "Run utility rules regression tests" step of `.github/workflows/validate.yml`. PR #54 added `scripts/test-gear-weight.mjs` for carried gear weight, run as the "Run gear weight regression tests" step.
 
 Planned scope:
 
@@ -386,6 +375,10 @@ The following items are recorded as completed based on historical acceptance and
   - tested with Limited, Observer and Owner permissions on characters, creatures and containers; Actor and Item Macro tabs as GM and as a player without script-macro permission; and a Macro tab that throws at runtime, which shows HM3's error notification while the roll still posts.
   - Worlds that used custom Macro-tab rolls on V14 before this fix may contain leftover Macros named `<Name> skill macro` or `<Name> character macro`; GMs can delete them from the Macros sidebar.
   - Hotbar drags create one HM3 Macro per user, because a player cannot see the GM's private Macro and so cannot reuse it. This is expected behavior, not a defect.
+- **Encumbrance on non-owner clients** — fixed in PR #54 and runtime accepted on commit `9a1be27` in Foundry 14.363 (2026-12-04):
+  - `calcTotalGearWeight()` returned early for users who did not own the Actor, after `prepareBaseData()` had reset total weight to 0. Observers saw zero weight and encumbrance, a lower physical penalty and higher skill levels than the owner and GM, and container actors showed an empty capacity bar;
+  - the total is now calculated on every client by the pure helper `calcCarriedGearWeight()` in `module/actor/actor-derived-rules.js`, with unchanged rules, and covered by `scripts/test-gear-weight.mjs` in CI;
+  - tested with GM, owner and Observer clients for a character with carried gear and a container, including toggling the container's carried flag, and for a container actor's capacity bar.
 - **GitHub Actions runtime versions** — PR #32 moved every workflow to `actions/checkout` v7, `actions/setup-node` v7, `actions/upload-artifact` v7 and `actions/github-script` v9, which run on Node 24. This removes GitHub's Node 20 deprecation warning. Read-only default and least-privilege workflow permissions are unchanged, and the project Node version (22) is separate from the action runtime. The RC artifact cleanup workflow, the only one not exercised by #32's checks, was verified by a manual dry run on 2026-12-04 (14 artifacts examined, none eligible, none deleted). Dependabot continues to propose future action majors.
 
 ## Remaining release engineering
