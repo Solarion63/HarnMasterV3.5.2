@@ -66,6 +66,9 @@ jobs:
       - name: Run gear weight regression tests
         run: node scripts/test-gear-weight.mjs
 
+      - name: Run token lookup regression tests
+        run: node scripts/test-token-lookup.mjs
+
       - name: Test SVG provenance matching
         run: node --test scripts/test-audit-icon-provenance.mjs
 

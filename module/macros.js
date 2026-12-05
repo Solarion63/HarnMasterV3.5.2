@@ -2,6 +2,7 @@ import { DiceHM3 } from "./dice-hm3.js";
 import * as utility from "./utility.js";
 import { HM3 } from "./config.js";
 import { getItem } from "./item-lookup.js";
+import { resolveSpeakerActor } from "./token-lookup.js";
 
 async function getItemAndActor(itemName, myActor, type) {
     let result = { actor: myActor, item: null, speaker: ChatMessage.getSpeaker() };
@@ -650,8 +651,7 @@ function getActor({ item, actor, speaker } = {}) {
     } else {
         if (!result.actor) {
             result.speaker = speaker ?? ChatMessage.getSpeaker();
-            if (result.speaker?.token) result.actor = canvas.tokens.get(result.speaker.token)?.actor ?? null;
-            else if (result.speaker?.actor) result.actor = game.actors.get(result.speaker.actor) ?? null;
+            result.actor = resolveSpeakerActor(result.speaker);
         } else {
             result.actor = fromUuidSync(result.actor);
             result.speaker = ChatMessage.getSpeaker({ actor: result.actor });

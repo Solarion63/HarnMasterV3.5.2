@@ -12,6 +12,7 @@ import {
   shockRecoveryTarget
 } from "./shock-rules.js";
 import { ShockService } from "./shock-service.js";
+import { resolveSpeakerActor } from "./token-lookup.js";
 
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
@@ -29,8 +30,7 @@ function resolveActor(myActor) {
       actor = fromUuidSync(actor);
     } else {
       const speaker = ChatMessage.getSpeaker();
-      if (speaker?.token) actor = canvas.tokens.get(speaker.token)?.actor ?? null;
-      else if (speaker?.actor) actor = game.actors.get(speaker.actor) ?? null;
+      actor = resolveSpeakerActor(speaker);
     }
   }
 

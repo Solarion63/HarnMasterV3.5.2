@@ -1,3 +1,4 @@
+import { resolveToken, tokenDocument } from "./token-lookup.js";
 const { renderTemplate } = foundry.applications.handlebars;
 
 const processingMessages = new Set();
@@ -40,7 +41,7 @@ async function createBreakCard({ token, weapon, roll, broke, unequipped, title }
   const content = await renderTemplate("systems/hm3/templates/chat/weapon-break-card.html", data);
   await ChatMessage.create({
     user: game.user.id,
-    speaker: ChatMessage.getSpeaker({ token: token.document }),
+    speaker: ChatMessage.getSpeaker({ token: tokenDocument(token) }),
     content: content.trim(),
     style: CONST.CHAT_MESSAGE_STYLES.ROLL,
     sound: CONFIG.sounds.dice,
@@ -49,10 +50,11 @@ async function createBreakCard({ token, weapon, roll, broke, unequipped, title }
 }
 
 async function resolveWeaponBreak(message, card) {
-  const attacker = canvas.tokens.get(card.dataset.atkTokenId);
-  const defender = canvas.tokens.get(card.dataset.defTokenId);
+  const sceneId = message.speaker?.scene ?? null;
+  const attacker = resolveToken(card.dataset.atkTokenId, { sceneId });
+  const defender = resolveToken(card.dataset.defTokenId, { sceneId });
   if (!attacker || !defender) {
-    throw new Error("HM3 | Weapon-break tokens could not be resolved on the active scene.");
+    throw new Error("HM3 | Weapon-break tokens could not be resolved in any scene.");
   }
 
   const attackWeapon = findWeapon(attacker.actor, card.dataset.attackWeapon);

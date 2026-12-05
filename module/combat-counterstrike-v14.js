@@ -1,5 +1,6 @@
 import { DiceHM3 } from "./dice-hm3.js";
 import { meleeCombatResult } from "./combat-rules.js";
+import { resolveCardToken, tokenDocument } from "./token-lookup.js";
 
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
@@ -10,12 +11,6 @@ function rootsFromRender(html) {
   if (Array.isArray(html)) return html.filter(root => root?.querySelectorAll);
   if (typeof html.length === "number") return Array.from(html).filter(root => root?.querySelectorAll);
   return html.querySelectorAll ? [html] : [];
-}
-
-function tokenFromId(id, role) {
-  const token = id ? canvas.tokens.get(id) : null;
-  if (!token) ui.notifications.warn(`${role} token could not be found on the active scene.`);
-  return token;
 }
 
 function resultCode(roll) {
@@ -191,7 +186,7 @@ async function createCounterstrikeCard({
   if (impactRoll) rolls.push(impactRoll);
   const messageData = {
     user: game.user.id,
-    speaker: ChatMessage.getSpeaker({ token: attacker.document }),
+    speaker: ChatMessage.getSpeaker({ token: tokenDocument(attacker) }),
     content: content.trim(),
     style: CONST.CHAT_MESSAGE_STYLES.ROLL,
     sound: CONFIG.sounds.dice,
@@ -207,8 +202,8 @@ async function createCounterstrikeCard({
  * implementation used by chat-card buttons.
  */
 export async function performCounterstrike(button) {
-  const attacker = tokenFromId(button.dataset.atkTokenId, "Attacker");
-  const defender = tokenFromId(button.dataset.defTokenId, "Defender");
+  const attacker = resolveCardToken(button.dataset.atkTokenId, "Attacker", button);
+  const defender = resolveCardToken(button.dataset.defTokenId, "Defender", button);
   if (!attacker || !defender) return null;
   if (!defender.isOwner) {
     ui.notifications.warn(`You do not have permissions to perform this operation on ${defender.name}.`);

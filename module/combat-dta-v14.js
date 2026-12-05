@@ -1,3 +1,4 @@
+import { resolveCardToken, tokenDocument } from "./token-lookup.js";
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
 
@@ -7,12 +8,6 @@ function rootsFromRender(html) {
   if (Array.isArray(html)) return html.filter(root => root?.querySelectorAll);
   if (typeof html.length === "number") return Array.from(html).filter(root => root?.querySelectorAll);
   return html.querySelectorAll ? [html] : [];
-}
-
-function tokenFromId(id, role) {
-  const token = id ? canvas.tokens.get(id) : null;
-  if (!token) ui.notifications.warn(`${role} token could not be found on the active scene.`);
-  return token;
 }
 
 function measureMeleeRange(attacker, defender) {
@@ -144,9 +139,15 @@ async function createAttackCard(attacker, defender, weapon, attack) {
 }
 
 async function performDtaAttack(button) {
-  const attacker = tokenFromId(button.dataset.atkTokenId, "DTA attacker");
-  const defender = tokenFromId(button.dataset.defTokenId, "DTA defender");
+  const attacker = resolveCardToken(button.dataset.atkTokenId, "DTA attacker", button);
+  const defender = resolveCardToken(button.dataset.defTokenId, "DTA defender", button);
   if (!attacker || !defender) return null;
+  // DTA measures melee range on the canvas, so both tokens must be on the viewed scene.
+  if (!attacker.center || !defender.center) {
+    const sceneName = tokenDocument(attacker)?.parent?.name ?? "the combat scene";
+    ui.notifications.warn(`View ${sceneName} to make the DTA attack for ${attacker.name}.`);
+    return null;
+  }
   if (!attacker.isOwner) {
     ui.notifications.warn(`You do not have permission to initiate a DTA attack for ${attacker.name}.`);
     return null;
