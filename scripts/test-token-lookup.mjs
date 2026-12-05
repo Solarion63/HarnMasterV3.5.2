@@ -114,4 +114,10 @@ const chatAction = actorSource.slice(actorSource.indexOf("static async _onChatCa
 assert.ok(!chatAction.includes("canvas.tokens.get("), "_onChatCardAction must not depend on the viewed scene");
 assert.match(chatAction, /case 'injury':\s*\n\s*if \(!token\?\.actor\)/, "the injury action must check its token first");
 
+// Weapon break: a player resolving the check could not unequip the GM's weapon.
+const weaponBreak = readFileSync(new URL("weapon-break-v14.js", root), "utf8");
+assert.match(weaponBreak, /game\.users\.activeGM/, "the active GM must resolve weapon-break checks when present");
+assert.match(weaponBreak, /if \(!weapon\.isOwner\)/, "unequipping must skip weapons the resolver does not own");
+assert.match(weaponBreak, /RESOLVE_WINDOW_MS/, "old Block results must not be resolved when the chat log re-renders");
+
 console.log("Token lookup regression tests passed.");

@@ -19,6 +19,12 @@ function findWeapon(actor, name) {
 }
 
 async function unequipBrokenWeapon(weapon) {
+  // Without an active GM, the card author resolves the check and may not own
+  // the other combatant's weapon; report it instead of failing the update.
+  if (!weapon.isOwner) {
+    ui.notifications.warn(`${weapon.name} broke, but you do not own it; a GM must unequip it.`);
+    return false;
+  }
   await weapon.update({ "system.isEquipped": false });
   const unequipped = weapon.system.isEquipped === false;
   if (!unequipped) {
@@ -108,9 +114,24 @@ async function resolveWeaponBreak(message, card) {
   });
 }
 
+/**
+ * One client resolves each check. The active GM can unequip either combatant's
+ * weapon and flag any message, so it resolves when present; otherwise the
+ * author of the Block result does.
+ */
+function isWeaponBreakResolver(message) {
+  const activeGM = game.users.activeGM;
+  if (activeGM) return activeGM.isSelf;
+  return message.author?.id === game.user.id;
+}
+
+// Chat logs re-render on load; do not resolve old, unresolved Block results then.
+const RESOLVE_WINDOW_MS = 5 * 60 * 1000;
+
 function shouldResolve(message, card) {
   if (!game.settings.get("hm3", "weaponDamage")) return false;
-  if (message.author?.id !== game.user.id) return false;
+  if (!isWeaponBreakResolver(message)) return false;
+  if (Date.now() - (Number(message.timestamp) || 0) > RESOLVE_WINDOW_MS) return false;
   if (message.getFlag("hm3", "weaponBreakResolved")) return false;
   if (!card.dataset.defense?.startsWith("Block w/ ")) return false;
   return card.dataset.resultDesc === "Attack blocked.";
