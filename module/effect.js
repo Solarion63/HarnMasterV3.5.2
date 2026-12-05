@@ -1,3 +1,4 @@
+import { newEffectData } from "./effect-rules.js";
 const { DialogV2 } = foundry.applications.api;
 const { renderTemplate } = foundry.applications.handlebars;
 const { ActiveEffect } = foundry.documents;
@@ -44,27 +45,14 @@ export async function onManageActiveEffect(event, owner) {
                             ?.querySelector('[name="startType"]:checked')
                             ?.value ?? "unspecified";
 
-                        const effectData = {
-                            name: "New Effect",
-                            img: "icons/svg/aura.svg",
+                        // "Now" records only the start; the duration stays empty
+                        // until the user sets one on the effect.
+                        const effectData = newEffectData({
+                            startType,
                             origin: owner.uuid,
-                            duration: {
-                                value: null,
-                                units: "rounds",
-                                expiry: null,
-                                expired: false
-                            }
-                        };
-
-                        if (startType === "nowGameTime") {
-                            effectData.start = ActiveEffect.getEffectStart(null);
-                            effectData.duration.value = 1;
-                            effectData.duration.units = "seconds";
-                        } else if (startType === "nowCombat") {
-                            effectData.start = ActiveEffect.getEffectStart(game.combat);
-                            effectData.duration.value = 1;
-                            effectData.duration.units = "rounds";
-                        }
+                            gameTimeStart: startType === "nowGameTime" ? ActiveEffect.getEffectStart(null) : null,
+                            combatStart: startType === "nowCombat" ? ActiveEffect.getEffectStart(game.combat) : null
+                        });
 
                         const created = await owner.createEmbeddedDocuments(
                             "ActiveEffect",

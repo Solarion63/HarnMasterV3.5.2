@@ -69,6 +69,9 @@ jobs:
       - name: Run token lookup regression tests
         run: node scripts/test-token-lookup.mjs
 
+      - name: Run effect start regression tests
+        run: node scripts/test-effect-start.mjs
+
       - name: Test SVG provenance matching
         run: node --test scripts/test-audit-icon-provenance.mjs
 
