@@ -2,7 +2,7 @@
   "id": "hm3",
   "title": "HarnMaster 3",
   "description": "The HarnMaster 3 game system for Foundry Virtual Tabletop.",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "authors": [
     { "name": "Solarion63", "url": "https://github.com/Solarion63/HarnMasterV3.5.2", "flags": {} },
     { "name": "Toasty", "flags": {} },
@@ -13,7 +13,7 @@
   "readme": "README.md",
   "bugs": "https://github.com/Solarion63/HarnMasterV3.5.2/issues",
   "manifest": "https://github.com/Solarion63/HarnMasterV3.5.2/releases/latest/download/system.json",
-  "download": "https://github.com/Solarion63/HarnMasterV3.5.2/releases/download/v2.0.1/hm3-2.0.1.zip",
+  "download": "https://github.com/Solarion63/HarnMasterV3.5.2/releases/download/v2.0.2/hm3-2.0.2.zip",
   "flags": { "allowBugReporter": true },
   "compatibility": { "minimum": "14", "verified": "14.365" },
   "esmodules": [
