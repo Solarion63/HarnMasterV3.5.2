@@ -1,6 +1,6 @@
 # HarnMaster 3 Development Backlog
 
-This backlog tracks outstanding work against the published Foundry V14 v2.0.1 baseline and the v2.1.0 design phase. Reconciled on 2026-12-03 against selected `master` source files, the manifest, changelog and merged pull requests. A source review is not a fresh Foundry runtime acceptance test. Deferred items are not release commitments.
+This backlog tracks outstanding work against the published Foundry V14 v2.0.2 baseline and the v2.1.0 design phase. Reconciled on 2026-12-03 against selected `master` source files, the manifest, changelog and merged pull requests. A source review is not a fresh Foundry runtime acceptance test. Deferred items are not release commitments.
 
 ## Active development — v2.1.0 UI modernization
 
@@ -328,6 +328,7 @@ The following items are recorded as completed based on historical acceptance and
 - **Creature anatomy and natural armor templates** — PRs #39–40; documented and accepted in the stable baseline.
 - **Stable V14 release and distribution** — PR #41; v2.0.0 published.
 - **Maintainer attribution and release maintenance** — PR #42; v2.0.1 published and runtime accepted; historical attribution clarified in README without changing manifest ordering.
+- **Correctness fixes release** — PR #61; v2.0.2 published on 2026-12-11 from `c90cce53c06d1ada697ad50c9155a2504c379f78` (packaging run 48826703859), bundling PRs #49, #52, #54, #57 and #59. Runtime accepted on PR head `ce4f9e6`, installed over 2.0.0-rc.3 in a copy of the maintainer's campaign world; the released package's files match the tested build.
 - **Compendium rebuild validation and RC artifact retention** — PRs #31 and #33; configuration implemented; actual eligible artifact deletion remains a separate verification task. PR #56 removed the cleanup workflow's PR-close (`pull_request_target`) trigger, which GitHub blocks by default in public repositories from 2026-12-02 and which had made every PR-close run end in `startup_failure`. The weekly schedule and manual dispatch are unchanged; see `docs/ACTIONS-ARTIFACT-RETENTION.md`.
 - **Historical walkthrough and README refresh** — merged documentation work; current UI screenshots remain a future distribution-readiness task.
 
