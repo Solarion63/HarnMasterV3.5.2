@@ -2,6 +2,16 @@
 
 All notable changes to the HarnMaster 3 Foundry VTT system will be documented in this file.
 
+## 2.0.2 — Correctness fixes
+
+Fixes from the 2026-12-04 code review. Each fix was runtime accepted in a Foundry V14 test world before merge. No changes to actor data structures, compiled compendiums or UI layout.
+
+- **Weapon effects and item defaults (PR #49):** named-weapon Weapon Attack ML and Weapon Defense ML effects apply again; associated skills, default deities for new invocations and default item icons resolve under V14; dual sunsigns such as "Ulandus / Aralius" match both signs; HM3 effects use `ActiveEffect.applyChange` instead of the deprecated `ActiveEffect#apply`; the Effects tab labels V14 change types instead of showing "custom".
+- **Limited sheets and custom macros (PR #52):** players with Limited permission always see the limited sheet, and Macro-tab rolls run in memory instead of saving a world Macro, so they work for players without script-macro permission. Worlds that used Macro-tab rolls on earlier V14 builds may contain leftover Macros named `<Name> skill macro` or `<Name> character macro`, which GMs can delete.
+- **Encumbrance for non-owners (PR #54):** carried gear weight, encumbrance and the resulting penalties are calculated on every client, so observers see the same values as the owner and container capacity bars are no longer empty.
+- **Combat actions across scenes (PR #57):** chat-card buttons (Dodge, Block, Ignore, Counterstrike, injury, fumble, stumble, shock, weapon break) work when the tokens are on a scene other than the one being viewed. Weapon-break checks resolve on the active GM's client, so a player blocking a GM's attack no longer fails with a permission error. DTA and new attacks still need the tokens on the viewed scene and now say which scene to view.
+- **"Now" effect starts (PR #59):** "Now (Game Time)" and "Now (Current Combat Round)" record only the start and leave the duration empty, instead of creating a 1-second or 1-round effect that was deleted as soon as time advanced.
+
 ## 2.0.1 — Maintainer attribution and maintenance
 
 - List Solarion63 first in the Foundry system author metadata, with a link to this repository; retain Toasty and Valcorin as original developers.

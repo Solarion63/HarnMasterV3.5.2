@@ -5,7 +5,7 @@
 
 An **unofficial HârnMaster 3 game system** for [Foundry Virtual Tabletop](https://foundryvtt.com/). This repository is the authoritative source for this Foundry **V14** edition, developed and maintained for V14 by **Solarion63**, based on Valcorin's V13-compatible adaptation of the original system created by ToastyGM.
 
-**Current manifest:** `2.0.1`. The checked-in `system.json` specifies **Foundry V14 minimum**, verified against **14.365**. This is the stable V14 baseline, not a declaration that every HârnMaster rule is automated or every optional third-party module has been tested.
+**Current manifest:** `2.0.2`. The checked-in `system.json` specifies **Foundry V14 minimum**, verified against **14.365**. This is the stable V14 baseline, not a declaration that every HârnMaster rule is automated or every optional third-party module has been tested.
 
 ## Install and update
 
